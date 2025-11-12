@@ -6,7 +6,10 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -16,7 +19,7 @@ public class Main implements ApplicationListener {
 
     SpriteBatch batch;
     Texture background;
-    Texture note;
+    Texture noteTexture;
     Texture key;
     Texture keyDown;
     Texture currentTexture1;
@@ -27,20 +30,28 @@ public class Main implements ApplicationListener {
     ScreenViewport backgroundViewport; // plein écran réel
     FitViewport gameplayViewport;      // zone de jeu fixe
 
+    Array<Sprite> notes;
+
+
+
     @Override
     public void create() {
         batch = new SpriteBatch();
         background = new Texture("bgPic.jpg");
 
         backgroundViewport = new ScreenViewport();
-        gameplayViewport   = new FitViewport(512, 900);
-        note = new Texture("note1.png");
+        gameplayViewport   = new FitViewport(400, 900);
+        noteTexture = new Texture("note1.png");
         key = new Texture("key.png");
         keyDown = new Texture("keyD.png");
         currentTexture1 = key;
         currentTexture2 = key;
         currentTexture3 = key;
         currentTexture4 = key;
+
+        notes = new Array<>();
+
+        createNote();
     }
 
     @Override
@@ -53,6 +64,7 @@ public class Main implements ApplicationListener {
     public void render() {
         draw();
         keyStatus();
+        scroll();
     }
 
     private void draw(){
@@ -68,6 +80,7 @@ public class Main implements ApplicationListener {
             backgroundViewport.getWorldWidth(),
             backgroundViewport.getWorldHeight()
         );
+
         batch.end();
 
     }
@@ -106,11 +119,34 @@ public class Main implements ApplicationListener {
         batch.draw(currentTexture2, 100, 0);
         batch.draw(currentTexture3, 200, 0);
         batch.draw(currentTexture4, 300, 0);
+       for (Sprite noteSprite : notes){
+           noteSprite.draw(batch);
+       }
         batch.end();
+
 
    }
 
+   private void createNote(){
+    float gameplayWidth = gameplayViewport.getWorldWidth();
+    float gameplayHeight = gameplayViewport.getWorldHeight();
+    float noteWidth = 100;
+    float noteHeight = 100;
+    int[] xrandom = {0, 100, 200, 300};
 
+    Sprite noteSprite = new Sprite(noteTexture);
+    noteSprite.setX(0);
+    noteSprite.setY(gameplayHeight);
+    noteSprite.setSize(noteWidth, noteHeight);
+    notes.add(noteSprite);
+   }
+
+   private void scroll(){
+        float delta = Gdx.graphics.getDeltaTime();
+        for (Sprite noteSprite : notes){
+            noteSprite.translateY(-500f * delta);
+        }
+   }
 
     @Override
     public void pause() {
