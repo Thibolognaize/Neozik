@@ -10,18 +10,18 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
-/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
-public class Screen implements ApplicationListener {
+/** {@link ApplicationListener} implementation shared by all platforms. */
+public class Screen extends InputManager implements ApplicationListener  {
 
     private SpriteBatch batch;
     private Texture background;
     //private Texture note;
-    private Texture key;
-    private Texture keyDown;
-    private Texture currentTexture1;
-    private Texture currentTexture2;
-    private Texture currentTexture3;
-    private Texture currentTexture4;
+    private Texture textureKeyUp;
+    private Texture textureKeyDown;
+    private Texture textureD;
+    private Texture textureF;
+    private Texture textureJ;
+    private Texture textureK;
 
     ScreenViewport backgroundViewport; // plein écran réel
     FitViewport gameplayViewport;      // zone de jeu fixe
@@ -34,12 +34,14 @@ public class Screen implements ApplicationListener {
         backgroundViewport = new ScreenViewport();
         gameplayViewport   = new FitViewport(400, 900);
         //note = new Texture("note1.png");
-        key = new Texture("key.png");
-        keyDown = new Texture("keyD.png");
-        currentTexture1 = key;
-        currentTexture2 = key;
-        currentTexture3 = key;
-        currentTexture4 = key;
+        textureKeyUp = new Texture("key.png");
+        textureKeyDown = new Texture("keyD.png");
+
+        // Les textures par défaut pour les 4 touches
+        this.textureD = textureKeyUp;
+        this.textureF = textureKeyUp;
+        this.textureJ = textureKeyUp;
+        this.textureK = textureKeyUp;
     }
 
     @Override
@@ -89,23 +91,38 @@ public class Screen implements ApplicationListener {
 
     }
     // --- 2) GAMEPLAY ---
-    private void keyStatus(){
+    private void keyStatus() {
+        String keys = captureInput();
+        // Réinitialiser les textures à leur état par défaut
+        textureD = textureKeyUp;
+        textureF = textureKeyUp;
+        textureJ = textureKeyUp;
+        textureK = textureKeyUp;
 
-        currentTexture1 = Gdx.input.isKeyPressed(Input.Keys.D) ? keyDown : key;
-        currentTexture2 = Gdx.input.isKeyPressed(Input.Keys.F) ? keyDown : key;
-        currentTexture3 = Gdx.input.isKeyPressed(Input.Keys.J) ? keyDown : key;
-        currentTexture4 = Gdx.input.isKeyPressed(Input.Keys.K) ? keyDown : key;
+        // Mettre à jour les textures pour les touches pressées
+        if (keys.contains("D")) {
+            textureD = textureKeyDown;
+        }
+        if (keys.contains("F")) {
+            textureF = textureKeyDown;
+        }
+        if (keys.contains("J")) {
+            textureJ = textureKeyDown;
+        }
+        if (keys.contains("K")) {
+            textureK = textureKeyDown;
+        }
 
         gameplayViewport.apply();
         batch.setProjectionMatrix(gameplayViewport.getCamera().combined);
         batch.begin();
-        batch.draw(currentTexture1, 0, 0);
-        batch.draw(currentTexture2, 100, 0);
-        batch.draw(currentTexture3, 200, 0);
-        batch.draw(currentTexture4, 300, 0);
+        batch.draw(textureD, 0, 0);
+        batch.draw(textureF, 100, 0);
+        batch.draw(textureJ, 200, 0);
+        batch.draw(textureK, 300, 0);
         batch.end();
-
     }
+
 
     @Override
     public void pause() {
