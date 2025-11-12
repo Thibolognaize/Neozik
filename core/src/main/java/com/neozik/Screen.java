@@ -1,10 +1,9 @@
-package com.test;
+package com.neozik;
 
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -15,7 +14,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
-public class Main implements ApplicationListener {
+public class Screen implements ApplicationListener {
 
     SpriteBatch batch;
     Texture background;
@@ -80,7 +79,6 @@ public class Main implements ApplicationListener {
             backgroundViewport.getWorldWidth(),
             backgroundViewport.getWorldHeight()
         );
-
         batch.end();
 
     }
@@ -123,7 +121,6 @@ public class Main implements ApplicationListener {
            noteSprite.draw(batch);
        }
         batch.end();
-
 
    }
 
