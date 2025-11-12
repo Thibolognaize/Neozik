@@ -1,36 +1,37 @@
 package com.neozik;
 
 import com.badlogic.gdx.ApplicationListener;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 
 
- abstract class InputManager implements ApplicationListener {
+abstract class InputManager implements ApplicationListener {
+
     protected int[] controlKeys = {Input.Keys.D, Input.Keys.F, Input.Keys.J, Input.Keys.K};
 
-    //TODO: Récupérer le code de la key pour renvoyer la bonne lettre (pour reception via screen)
     protected String captureInput() {
-        String key = "";
+        StringBuilder pressedKeys = new StringBuilder();
         for (int keycode : controlKeys) {
-            switch (keycode) {
-                case Input.Keys.D: {
-                    key = String.valueOf('D');
-                    break;
-                }
-                case Input.Keys.F: {
-                    key = String.valueOf('F');
-                    break;
-                }
-                case Input.Keys.J: {
-                    key = String.valueOf('J');
-                    break;
-                }
-                case Input.Keys.K: {
-                    key = String.valueOf('K');
-                    break;
+            if (Gdx.input.isKeyPressed(keycode)) {
+                switch (keycode) {
+                    case Input.Keys.D:
+                        pressedKeys.append('D');
+                        break;
+                    case Input.Keys.F:
+                        pressedKeys.append('F');
+                        break;
+                    case Input.Keys.J:
+                        pressedKeys.append('J');
+                        break;
+                    case Input.Keys.K:
+                        pressedKeys.append('K');
+                        break;
                 }
             }
         }
-        return key;
+        return pressedKeys.toString();
     }
 
-}
+
+
+ }
