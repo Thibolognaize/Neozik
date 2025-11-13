@@ -4,7 +4,10 @@ import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -17,6 +20,11 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
     private Button buttonD, buttonF, buttonJ, buttonK;
     private ScreenViewport backgroundViewport;
     private FitViewport gameplayViewport;
+    private Texture noteTexture;
+
+    Array<Sprite> notes;
+
+
 
     @Override
     public void create() {
@@ -26,6 +34,11 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
         gameplayViewport = new FitViewport(400, 900);
         textureKeyUp = new Texture("key.png");
         textureKeyDown = new Texture("keyD.png");
+        noteTexture = new Texture("note1.png");
+
+        notes = new Array<>();
+
+        createNote();
 
         // Initialisation des boutons
         buttonD = new Button(textureKeyUp, textureKeyDown, 0, 0);
@@ -62,6 +75,8 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
     public void render() {
         ScreenUtils.clear(Color.BLACK);
 
+        scroll();
+
         // Dessiner le fond
         backgroundViewport.apply();
         batch.setProjectionMatrix(backgroundViewport.getCamera().combined);
@@ -77,30 +92,68 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
         buttonF.draw(batch);
         buttonJ.draw(batch);
         buttonK.draw(batch);
+
+        for (Sprite noteSprite : notes){
+            noteSprite.draw(batch);
+        }
         batch.end();
 
         // Capturer l'entrée (ce qui déclenchera notifyObservers)
         captureInput();
     }
 
+
+
     private void drawBackgroundCover(SpriteBatch batch, Texture bg, float screenW, float screenH) {
         float imgW = bg.getWidth();
         float imgH = bg.getHeight();
+
         float scaleX = screenW / imgW;
         float scaleY = screenH / imgH;
         float scale = Math.max(scaleX, scaleY);
+
         float drawW = imgW * scale;
         float drawH = imgH * scale;
+
         float drawX = (screenW - drawW) / 2f;
         float drawY = (screenH - drawH) / 2f;
+
         batch.draw(bg, drawX, drawY, drawW, drawH);
+
+    }
+
+
+
+   private void createNote(){
+    float gameplayWidth = gameplayViewport.getWorldWidth();
+    float gameplayHeight = gameplayViewport.getWorldHeight();
+    float noteWidth = 100;
+    float noteHeight = 100;
+    int[] xrandom = {0, 100, 200, 300};
+
+    Sprite noteSprite = new Sprite(noteTexture);
+    noteSprite.setX(0);
+    noteSprite.setY(gameplayHeight);
+    noteSprite.setSize(noteWidth, noteHeight);
+    notes.add(noteSprite);
+   }
+
+   private void scroll(){
+        float delta = Gdx.graphics.getDeltaTime();
+        for (Sprite noteSprite : notes){
+            noteSprite.translateY(-500f * delta);
+        }
+   }
+
+    @Override
+    public void pause() {
+        // Invoked when your application is paused.
     }
 
     @Override
-    public void pause() {}
-
-    @Override
-    public void resume() {}
+    public void resume() {
+        // Invoked when your application is resumed after pause.
+    }
 
     @Override
     public void dispose() {
@@ -109,4 +162,5 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
         textureKeyUp.dispose();
         textureKeyDown.dispose();
     }
+
 }
