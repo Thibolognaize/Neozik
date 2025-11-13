@@ -68,11 +68,21 @@ public class Menu {
         int buttonWidth = 350;
         int buttonHeight = 80;
         int spacing = 30;
+
+        // Calcul de la position horizontale (centrage)
+        // On soustrait la moitié de la largeur du bouton à la moitié de la largeur de l'écran
         int centerX = Gdx.graphics.getWidth() / 2 - buttonWidth / 2;
+        // Position verticale du premier bouton (le plus haut)
+        // Ici, on part du centre de l'écran et on le décale légèrement vers le haut
         int startY = Gdx.graphics.getHeight() / 2 + 50;
 
+        // Création du rectangle du bouton "Jouer" (startButton)
         startButton = new Rectangle(centerX, startY, buttonWidth, buttonHeight);
+        // Création du rectangle du bouton "Options"
+        // Placé juste en dessous du bouton "Jouer" avec un espacement défini
         optionsButton = new Rectangle(centerX, startY - buttonHeight - spacing, buttonWidth, buttonHeight);
+        // Création du rectangle du bouton "Quitter"
+        // Placé encore plus bas, en tenant compte du double espacement
         quitButton = new Rectangle(centerX, startY - 2 * (buttonHeight + spacing), buttonWidth, buttonHeight);
     }
 
@@ -94,7 +104,7 @@ public class Menu {
         batch.setColor(1, 1, 1, 1);
         batch.end();
 
-        // Dessiner les boutons avec ShapeRenderer
+        // Dessiner les boutons avec ShapeRenderer qui permet de dessiner des formes géométriques simples directement à l'écran
         shapeRenderer.setProjectionMatrix(viewport.getCamera().combined);
         Gdx.gl.glEnable(Gdx.gl.GL_BLEND);
         Gdx.gl.glBlendFunc(Gdx.gl.GL_SRC_ALPHA, Gdx.gl.GL_ONE_MINUS_SRC_ALPHA);
