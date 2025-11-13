@@ -17,7 +17,8 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
     private Button buttonD, buttonF, buttonJ, buttonK;
     private ScreenViewport backgroundViewport;
     private FitViewport gameplayViewport;
-
+    private Menu menu;
+    private boolean inGame;
     @Override
     public void create() {
         batch = new SpriteBatch();
@@ -35,6 +36,9 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
 
         // S'abonner aux changements d'état des touches
         this.addObserver(this);
+
+        menu = new Menu();
+        inGame = false;
     }
 
     @Override
@@ -56,33 +60,54 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
     public void resize(int width, int height) {
         backgroundViewport.update(width, height, true);
         gameplayViewport.update(width, height, true);
+
+        // Ajouter cette ligne :
+        if (menu != null) {
+            menu.resize(width, height);
+        }
     }
 
     @Override
     public void render() {
-        ScreenUtils.clear(Color.BLACK);
+//        ScreenUtils.clear(0, 0, 0, 1);
 
-        // Dessiner le fond
-        backgroundViewport.apply();
-        batch.setProjectionMatrix(backgroundViewport.getCamera().combined);
-        batch.begin();
-        drawBackgroundCover(batch, background, backgroundViewport.getWorldWidth(), backgroundViewport.getWorldHeight());
-        batch.end();
+        if (!inGame) {
+            // Affiche le menu
+            menu.render();
 
-        // Dessiner les boutons
-        gameplayViewport.apply();
-        batch.setProjectionMatrix(gameplayViewport.getCamera().combined);
-        batch.begin();
-        buttonD.draw(batch);
-        buttonF.draw(batch);
-        buttonJ.draw(batch);
-        buttonK.draw(batch);
-        batch.end();
+            // Si le joueur appuie sur "Entrée", on passe au jeu
+            if (menu.isStartGame()) {
+                inGame = true;
+                menu.dispose();
+                startGame();
+            }
+        } else {
+            ScreenUtils.clear(Color.BLACK);
 
-        // Capturer l'entrée (ce qui déclenchera notifyObservers)
-        captureInput();
+            // Dessiner le fond
+            backgroundViewport.apply();
+            batch.setProjectionMatrix(backgroundViewport.getCamera().combined);
+            batch.begin();
+            drawBackgroundCover(batch, background, backgroundViewport.getWorldWidth(), backgroundViewport.getWorldHeight());
+            batch.end();
+
+            // Dessiner les boutons
+            gameplayViewport.apply();
+            batch.setProjectionMatrix(gameplayViewport.getCamera().combined);
+            batch.begin();
+            buttonD.draw(batch);
+            buttonF.draw(batch);
+            buttonJ.draw(batch);
+            buttonK.draw(batch);
+            batch.end();
+
+            // Capturer l'entrée (ce qui déclenchera notifyObservers)
+            captureInput();
+        }
     }
-
+    private void startGame() {
+        System.out.println("Let's go !");
+    }
     private void drawBackgroundCover(SpriteBatch batch, Texture bg, float screenW, float screenH) {
         float imgW = bg.getWidth();
         float imgH = bg.getHeight();
