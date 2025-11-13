@@ -20,6 +20,7 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
     private Button buttonD, buttonF, buttonJ, buttonK;
     private ScreenViewport backgroundViewport;
     private FitViewport gameplayViewport;
+    private Texture noteTexture;
 
     Array<Sprite> notes;
 
@@ -33,6 +34,11 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
         gameplayViewport = new FitViewport(400, 900);
         textureKeyUp = new Texture("key.png");
         textureKeyDown = new Texture("keyD.png");
+        noteTexture = new Texture("note1.png");
+
+        notes = new Array<>();
+
+        createNote();
 
         // Initialisation des boutons
         buttonD = new Button(textureKeyUp, textureKeyDown, 0, 0);
@@ -67,13 +73,9 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
 
     @Override
     public void render() {
-        draw();
-        keyStatus();
-        scroll();
-    }
-
-    private void draw(){
         ScreenUtils.clear(Color.BLACK);
+
+        scroll();
 
         // Dessiner le fond
         backgroundViewport.apply();
@@ -90,11 +92,17 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
         buttonF.draw(batch);
         buttonJ.draw(batch);
         buttonK.draw(batch);
+
+        for (Sprite noteSprite : notes){
+            noteSprite.draw(batch);
+        }
         batch.end();
 
         // Capturer l'entrée (ce qui déclenchera notifyObservers)
         captureInput();
     }
+
+
 
     private void drawBackgroundCover(SpriteBatch batch, Texture bg, float screenW, float screenH) {
         float imgW = bg.getWidth();
@@ -113,24 +121,8 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
         batch.draw(bg, drawX, drawY, drawW, drawH);
 
     }
-    // --- 2) GAMEPLAY ---
-    private void keyStatus(){
 
-        currentTexture1 = Gdx.input.isKeyPressed(Input.Keys.D) ? keyDown : key;
-        currentTexture2 = Gdx.input.isKeyPressed(Input.Keys.F) ? keyDown : key;
-        currentTexture3 = Gdx.input.isKeyPressed(Input.Keys.J) ? keyDown : key;
-        currentTexture4 = Gdx.input.isKeyPressed(Input.Keys.K) ? keyDown : key;
 
-        gameplayViewport.apply();
-        batch.setProjectionMatrix(gameplayViewport.getCamera().combined);
-        batch.begin();
-        batch.draw(currentTexture1, 0, 0);
-        batch.draw(currentTexture2, 100, 0);
-        batch.draw(currentTexture3, 200, 0);
-        batch.draw(currentTexture4, 300, 0);
-        batch.end();
-
-    }
 
    private void createNote(){
     float gameplayWidth = gameplayViewport.getWorldWidth();
