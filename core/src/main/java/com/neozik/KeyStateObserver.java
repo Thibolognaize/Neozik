@@ -1,4 +1,5 @@
 package com.neozik;
 
-public class KeyStateObserver {
+public interface KeyStateObserver {
+    void onKeyStateChanged(String pressedKeys);
 }

@@ -2,7 +2,6 @@ package com.neozik;
 
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -10,38 +9,47 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
-/** {@link ApplicationListener} implementation shared by all platforms. */
-public class Screen extends InputManager implements ApplicationListener  {
-
+public class Screen extends InputManager implements ApplicationListener, KeyStateObserver {
     private SpriteBatch batch;
     private Texture background;
-    //private Texture note;
     private Texture textureKeyUp;
     private Texture textureKeyDown;
-    private Texture textureD;
-    private Texture textureF;
-    private Texture textureJ;
-    private Texture textureK;
-
-    ScreenViewport backgroundViewport; // plein écran réel
-    FitViewport gameplayViewport;      // zone de jeu fixe
+    private Button buttonD, buttonF, buttonJ, buttonK;
+    private ScreenViewport backgroundViewport;
+    private FitViewport gameplayViewport;
 
     @Override
     public void create() {
         batch = new SpriteBatch();
         background = new Texture("bgPic.jpg");
-
         backgroundViewport = new ScreenViewport();
-        gameplayViewport   = new FitViewport(400, 900);
-        //note = new Texture("note1.png");
+        gameplayViewport = new FitViewport(400, 900);
         textureKeyUp = new Texture("key.png");
         textureKeyDown = new Texture("keyD.png");
 
-        // Les textures par défaut pour les 4 touches
-        this.textureD = textureKeyUp;
-        this.textureF = textureKeyUp;
-        this.textureJ = textureKeyUp;
-        this.textureK = textureKeyUp;
+        // Initialisation des boutons
+        buttonD = new Button(textureKeyUp, textureKeyDown, 0, 0);
+        buttonF = new Button(textureKeyUp, textureKeyDown, 100, 0);
+        buttonJ = new Button(textureKeyUp, textureKeyDown, 200, 0);
+        buttonK = new Button(textureKeyUp, textureKeyDown, 300, 0);
+
+        // S'abonner aux changements d'état des touches
+        this.addObserver(this);
+    }
+
+    @Override
+    public void onKeyStateChanged(String pressedKeys) {
+        // Réinitialiser tous les boutons à "non pressé"
+        buttonD.setPressed(false);
+        buttonF.setPressed(false);
+        buttonJ.setPressed(false);
+        buttonK.setPressed(false);
+
+        // Mettre à jour les boutons en fonction des touches pressées
+        if (pressedKeys.contains("D")) buttonD.setPressed(true);
+        if (pressedKeys.contains("F")) buttonF.setPressed(true);
+        if (pressedKeys.contains("J")) buttonJ.setPressed(true);
+        if (pressedKeys.contains("K")) buttonK.setPressed(true);
     }
 
     @Override
@@ -52,91 +60,53 @@ public class Screen extends InputManager implements ApplicationListener  {
 
     @Override
     public void render() {
-        draw();
-        keyStatus();
-    }
-
-    private void draw(){
         ScreenUtils.clear(Color.BLACK);
 
-        // --- 1) BACKGROUND ---
+        // Dessiner le fond
         backgroundViewport.apply();
         batch.setProjectionMatrix(backgroundViewport.getCamera().combined);
         batch.begin();
-        drawBackgroundCover(
-            batch,
-            background,
-            backgroundViewport.getWorldWidth(),
-            backgroundViewport.getWorldHeight()
-        );
+        drawBackgroundCover(batch, background, backgroundViewport.getWorldWidth(), backgroundViewport.getWorldHeight());
         batch.end();
 
+        // Dessiner les boutons
+        gameplayViewport.apply();
+        batch.setProjectionMatrix(gameplayViewport.getCamera().combined);
+        batch.begin();
+        buttonD.draw(batch);
+        buttonF.draw(batch);
+        buttonJ.draw(batch);
+        buttonK.draw(batch);
+        batch.end();
+
+        // Capturer l'entrée (ce qui déclenchera notifyObservers)
+        captureInput();
     }
 
     private void drawBackgroundCover(SpriteBatch batch, Texture bg, float screenW, float screenH) {
         float imgW = bg.getWidth();
         float imgH = bg.getHeight();
-
         float scaleX = screenW / imgW;
         float scaleY = screenH / imgH;
         float scale = Math.max(scaleX, scaleY);
-
         float drawW = imgW * scale;
         float drawH = imgH * scale;
-
         float drawX = (screenW - drawW) / 2f;
         float drawY = (screenH - drawH) / 2f;
-
         batch.draw(bg, drawX, drawY, drawW, drawH);
-
-    }
-    // --- 2) GAMEPLAY ---
-    private void keyStatus() {
-        String keys = captureInput();
-        // Réinitialiser les textures à leur état par défaut
-        textureD = textureKeyUp;
-        textureF = textureKeyUp;
-        textureJ = textureKeyUp;
-        textureK = textureKeyUp;
-
-        // Mettre à jour les textures pour les touches pressées
-        if (keys.contains("D")) {
-            textureD = textureKeyDown;
-        }
-        if (keys.contains("F")) {
-            textureF = textureKeyDown;
-        }
-        if (keys.contains("J")) {
-            textureJ = textureKeyDown;
-        }
-        if (keys.contains("K")) {
-            textureK = textureKeyDown;
-        }
-
-        gameplayViewport.apply();
-        batch.setProjectionMatrix(gameplayViewport.getCamera().combined);
-        batch.begin();
-        batch.draw(textureD, 0, 0);
-        batch.draw(textureF, 100, 0);
-        batch.draw(textureJ, 200, 0);
-        batch.draw(textureK, 300, 0);
-        batch.end();
-    }
-
-
-    @Override
-    public void pause() {
-        // Invoked when your application is paused.
     }
 
     @Override
-    public void resume() {
-        // Invoked when your application is resumed after pause.
-    }
+    public void pause() {}
+
+    @Override
+    public void resume() {}
 
     @Override
     public void dispose() {
-        // Destroy application's resources here.
+        batch.dispose();
+        background.dispose();
+        textureKeyUp.dispose();
+        textureKeyDown.dispose();
     }
-
 }
