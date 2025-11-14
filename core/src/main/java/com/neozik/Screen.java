@@ -1,21 +1,17 @@
-package com.neozik; //abcdef
+package com.neozik;
 
 import com.badlogic.gdx.ApplicationListener;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import com.neozik.config.GameConfig;
-import com.neozik.gameplay.Note;
-import com.neozik.gameplay.NoteManager;
-import com.neozik.input.InputManager;
-import com.neozik.input.KeyStateObserver;
-import com.neozik.ui.Button;
 
 public class Screen extends InputManager implements ApplicationListener, KeyStateObserver {
     private SpriteBatch batch;
@@ -29,7 +25,6 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
     private Texture holdNoteBodyTexture;
     private Texture holdNoteHeadTexture;
     private BitmapFont font;
-    private Texture gameplayBackground;
 
     Array<Sprite> notes;
 
@@ -40,7 +35,6 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
         batch = new SpriteBatch();
         background = new Texture("bgPic.jpg");
         backgroundViewport = new ScreenViewport();
-        gameplayBackground = new Texture("gameplayBg.png");
         gameplayViewport = new FitViewport(400, 900);
         textureKeyUp = new Texture("key.png");
         textureKeyDown = new Texture("keyD.png");
@@ -50,10 +44,9 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
         font = new BitmapFont();
         font.setColor(Color.WHITE);
 
-
         notes = new Array<>();
 
-
+        createNote();
 
         // Initialisation des boutons
         buttonD = new Button(textureKeyUp, textureKeyDown, 0, 0);
@@ -89,25 +82,42 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
     @Override
     public void render() {
         ScreenUtils.clear(Color.BLACK);
+
+        scroll();
+
+        // Dessiner le fond
         backgroundViewport.apply();
         batch.setProjectionMatrix(backgroundViewport.getCamera().combined);
         batch.begin();
         drawBackgroundCover(batch, background, backgroundViewport.getWorldWidth(), backgroundViewport.getWorldHeight());
         batch.end();
 
-
-    }
-
-    public void renderGameplay(NoteManager noteManager, float currentTime) {
-
-
+        // Dessiner les boutons
         gameplayViewport.apply();
         batch.setProjectionMatrix(gameplayViewport.getCamera().combined);
         batch.begin();
-        // --- FOND NOIR DU GAMEPLAY ---
-        batch.draw(gameplayBackground, 0,0);
+        buttonD.draw(batch);
+        buttonF.draw(batch);
+        buttonJ.draw(batch);
+        buttonK.draw(batch);
 
-//        font.draw(batch, "---- HIT LINE ----", 100, GameConfig.HIT_LINE_Y);
+//        for (Sprite noteSprite : notes){
+//            noteSprite.draw(batch);
+//        }
+
+
+        batch.end();
+
+        // Capturer l'entrée (ce qui déclenchera notifyObservers)
+        captureInput();
+    }
+
+    public void render(NoteManager noteManager, float currentTime) {
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+
+
+        batch.begin();
+        font.draw(batch, "---- HIT LINE ----", 100, GameConfig.HIT_LINE_Y);
 
         for (Note note : noteManager.getNotes()) {
             if (note.hit && currentTime - note.endTime > 1000)
@@ -119,27 +129,14 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
                 float yEnd = GameConfig.HIT_LINE_Y + (note.endTime - currentTime) * GameConfig.SCROLL_SPEED;
                 float height = yEnd - yStart;
 
-                // --- LONGUE NOTE SPRITE DE CORPS ---
-                batch.draw(holdNoteBodyTexture, GameConfig.COLUMN_X[note.column], yStart + 50, 100, height );
-
-                // --- LONGUE NOTE SPRITE DE DÉBUT ---
-                batch.draw(noteTexture, GameConfig.COLUMN_X[note.column], yStart, 100, 100);
-
-                // --- LONGUE NOTE SPRITE DE FIN ---
-                batch.draw(holdNoteHeadTexture, GameConfig.COLUMN_X[note.column], yEnd + 50, 100, 50);
+                batch.draw(holdNoteBodyTexture, GameConfig.COLUMN_X[note.column], yStart, 64, height);
+                batch.draw(holdNoteHeadTexture, GameConfig.COLUMN_X[note.column], yEnd, 64, 16);
             } else {
-                // --- TAP NOTE ---
-                batch.draw(noteTexture, GameConfig.COLUMN_X[note.column], yStart, 100, 100);
+                batch.draw(noteTexture, GameConfig.COLUMN_X[note.column], yStart, 64, 16);
             }
         }
-        // --- AFFICHAGE DES BOUTONS ---
-        buttonD.draw(batch);
-        buttonF.draw(batch);
-        buttonJ.draw(batch);
-        buttonK.draw(batch);
+
         batch.end();
-        // Capturer l'entrée (ce qui déclenchera notifyObservers)
-        captureInput();
     }
 
     private void drawBackgroundCover(SpriteBatch batch, Texture bg, float screenW, float screenH) {
@@ -162,6 +159,26 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
 
 
 
+   private void createNote(){
+    float gameplayWidth = gameplayViewport.getWorldWidth();
+    float gameplayHeight = gameplayViewport.getWorldHeight();
+    float noteWidth = 100;
+    float noteHeight = 100;
+    int[] xrandom = {0, 100, 200, 300};
+
+    Sprite noteSprite = new Sprite(noteTexture);
+    noteSprite.setX(0);
+    noteSprite.setY(gameplayHeight);
+    noteSprite.setSize(noteWidth, noteHeight);
+    notes.add(noteSprite);
+   }
+
+   private void scroll(){
+        float delta = Gdx.graphics.getDeltaTime();
+        for (Sprite noteSprite : notes){
+            noteSprite.translateY(-500f * delta);
+        }
+   }
 
     @Override
     public void pause() {
