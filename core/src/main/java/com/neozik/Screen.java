@@ -164,7 +164,7 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
     float gameplayHeight = gameplayViewport.getWorldHeight();
     float noteWidth = 100;
     float noteHeight = 100;
-    int[] xrandom = {0, 100, 200, 300};
+
 
     Sprite noteSprite = new Sprite(noteTexture);
     noteSprite.setX(0);
