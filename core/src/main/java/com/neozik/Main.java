@@ -6,7 +6,7 @@ import com.neozik.screens.MenuScreen;
 
 public class Main extends Screen {
     private NoteManager noteManager;
-    private float currentTime = 0;
+    private float currentTime = -2000; //Permet de retarder l'apparition des notes
 
     @Override
     public void create() {
@@ -22,7 +22,7 @@ public class Main extends Screen {
         float delta = Gdx.graphics.getDeltaTime() * 1000; // en millisecondes
         currentTime += delta;
 
-        super.render(); // Fond + touches
-        super.render(noteManager, currentTime); // Notes
+        super.render(); // Fond
+        renderGameplay(noteManager, currentTime); // Notes
     }
 }
