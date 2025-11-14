@@ -1,9 +1,10 @@
-package com.neozik;
+package com.neozik; //abcdef
 
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
@@ -21,13 +22,14 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
     private ScreenViewport backgroundViewport;
     private FitViewport gameplayViewport;
     private Texture noteTexture;
+    private Texture holdNoteBodyTexture;
+    private Texture holdNoteHeadTexture;
+    private BitmapFont font;
 
     Array<Sprite> notes;
 
 
 
-    private Menu menu;
-    private boolean inGame;
     @Override
     public void create() {
         batch = new SpriteBatch();
@@ -37,6 +39,10 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
         textureKeyUp = new Texture("key.png");
         textureKeyDown = new Texture("keyD.png");
         noteTexture = new Texture("note1.png");
+        holdNoteBodyTexture = new Texture("keyL.png");
+        holdNoteHeadTexture = new Texture("keyT.png");
+        font = new BitmapFont();
+        font.setColor(Color.WHITE);
 
         notes = new Array<>();
 
@@ -50,9 +56,6 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
 
         // S'abonner aux changements d'état des touches
         this.addObserver(this);
-
-        menu = new Menu();
-        inGame = false;
     }
 
     @Override
@@ -74,29 +77,11 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
     public void resize(int width, int height) {
         backgroundViewport.update(width, height, true);
         gameplayViewport.update(width, height, true);
-
-        // Ajouter cette ligne :
-        if (menu != null) {
-            menu.resize(width, height);
-        }
     }
 
     @Override
     public void render() {
-//        ScreenUtils.clear(0, 0, 0, 1);
-
-        if (!inGame) {
-            // Affiche le menu
-            menu.render();
-
-            // Si le joueur appuie sur "Entrée", on passe au jeu
-            if (menu.isStartGame()) {
-                inGame = true;
-                menu.dispose();
-                startGame();
-            }
-        } else {
-            ScreenUtils.clear(Color.BLACK);
+        ScreenUtils.clear(Color.BLACK);
 
         scroll();
 
@@ -106,12 +91,6 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
         batch.begin();
         drawBackgroundCover(batch, background, backgroundViewport.getWorldWidth(), backgroundViewport.getWorldHeight());
         batch.end();
-            // Dessiner le fond
-            backgroundViewport.apply();
-            batch.setProjectionMatrix(backgroundViewport.getCamera().combined);
-            batch.begin();
-            drawBackgroundCover(batch, background, backgroundViewport.getWorldWidth(), backgroundViewport.getWorldHeight());
-            batch.end();
 
         // Dessiner les boutons
         gameplayViewport.apply();
@@ -122,30 +101,44 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
         buttonJ.draw(batch);
         buttonK.draw(batch);
 
-        for (Sprite noteSprite : notes){
-            noteSprite.draw(batch);
-        }
+//        for (Sprite noteSprite : notes){
+//            noteSprite.draw(batch);
+//        }
+
+
         batch.end();
-            // Dessiner les boutons
-            gameplayViewport.apply();
-            batch.setProjectionMatrix(gameplayViewport.getCamera().combined);
-            batch.begin();
-            buttonD.draw(batch);
-            buttonF.draw(batch);
-            buttonJ.draw(batch);
-            buttonK.draw(batch);
-            batch.end();
 
-            // Capturer l'entrée (ce qui déclenchera notifyObservers)
-            captureInput();
+        // Capturer l'entrée (ce qui déclenchera notifyObservers)
+        captureInput();
+    }
+
+    public void render(NoteManager noteManager, float currentTime) {
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+
+
+        batch.begin();
+        font.draw(batch, "---- HIT LINE ----", 100, GameConfig.HIT_LINE_Y);
+
+        for (Note note : noteManager.getNotes()) {
+            if (note.hit && currentTime - note.endTime > 1000)
+                continue;
+
+            float yStart = GameConfig.HIT_LINE_Y + (note.time - currentTime) * GameConfig.SCROLL_SPEED;
+
+            if (note.isHold()) {
+                float yEnd = GameConfig.HIT_LINE_Y + (note.endTime - currentTime) * GameConfig.SCROLL_SPEED;
+                float height = yEnd - yStart;
+
+                batch.draw(holdNoteBodyTexture, GameConfig.COLUMN_X[note.column], yStart, 64, height);
+                batch.draw(holdNoteHeadTexture, GameConfig.COLUMN_X[note.column], yEnd, 64, 16);
+            } else {
+                batch.draw(noteTexture, GameConfig.COLUMN_X[note.column], yStart, 64, 16);
+            }
         }
+
+        batch.end();
     }
 
-
-
-    private void startGame() {
-        System.out.println("Let's go !");
-    }
     private void drawBackgroundCover(SpriteBatch batch, Texture bg, float screenW, float screenH) {
         float imgW = bg.getWidth();
         float imgH = bg.getHeight();
