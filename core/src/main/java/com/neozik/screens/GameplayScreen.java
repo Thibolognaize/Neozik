@@ -21,35 +21,27 @@ import com.neozik.ui.Button;
 import com.badlogic.gdx.graphics.Texture;
 
 
-
 public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
 
     private final Main game;
-
     private SpriteBatch batch;
     private Texture mapBackground;
     private ScreenViewport mapBackgroundViewport;
     private Texture gameplayBackground;
-
+    private Texture D, F, J, K;
+    private Texture columnLine;
     private Button buttonD, buttonF, buttonJ, buttonK;
     private FitViewport viewport;
-
     private NoteManager noteManager;
     private NoteRenderer noteRenderer;
-
     private final InputManager inputManager;
-
     private BitmapFont font;
-
     private float currentTime = 0f;
     private final float START_DELAY = 2000f;
     private float manualTimer = 0f;
     private boolean musicStarted = false;
-
     private ShapeRenderer shapeRenderer;
-
     private Music music;
-
     private final float VIEWPORT_DELAY = 1000f;
     private float viewportTimer = 0f;
     private float gameplayAlpha = 0f;
@@ -73,7 +65,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
     // Interpolation alpha menu pause
     private float pauseAlpha = 0f;
 
-// Textures UI pause (facultatif, ici simple rectangle + texte)
+
 
     public GameplayScreen(Main game) {
         this.game = game;
@@ -93,6 +85,11 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
 
         Texture keyUp = new Texture("key.png");
         Texture keyDown = new Texture("keyD.png");
+        D = new Texture("D.png");
+        F = new Texture("F.png");
+        J = new Texture("J.png");
+        K = new Texture("K.png");
+        columnLine = new  Texture("1gray.png");
 
         buttonD = new Button(keyUp, keyDown, GameConfig.COLUMN_X[0], 5);
         buttonF = new Button(keyUp, keyDown, GameConfig.COLUMN_X[1], 5);
@@ -108,7 +105,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
         font = new BitmapFont();
         font.setColor(Color.WHITE);
 
-        music = Gdx.audio.newMusic(Gdx.files.internal("map/overcomplexification/audio.mp3"));
+        music = Gdx.audio.newMusic(Gdx.files.internal("map/overcomplexification/overcomplexification.mp3"));
         music.setLooping(false);
         music.setVolume(1f);
 
@@ -190,9 +187,6 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
         }
 
 
-
-
-
         // -------------------------
         //   GAMEPLAY VIEWPORT
         // -------------------------
@@ -204,12 +198,12 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
 
         batch.draw(gameplayBackground, 0, 0);
 
-        font.draw(batch, "---------------------------------- HIT LINE ---------------------------------", 0, GameConfig.HIT_LINE_Y);
+//        font.draw(batch, "---------------------------------- HIT LINE ---------------------------------", 0, GameConfig.HIT_LINE_Y);
 
-        font.draw(batch, "D", 47, 150);
-        font.draw(batch, "F", 147, 150);
-        font.draw(batch, "J", 247, 150);
-        font.draw(batch, "K", 347, 150);
+        batch.draw(D,  0, 94,100, 100);
+        batch.draw(F,  100, 94, 100, 100);
+        batch.draw(J,  200, 94, 100, 100);
+        batch.draw(K,  300, 94, 100, 100);
 
         noteRenderer.render(batch, noteManager.getNotes(), currentTime);
 
@@ -218,29 +212,10 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
         buttonJ.draw(batch);
         buttonK.draw(batch);
 
+        batch.draw(columnLine, 0, 0);
+        batch.draw(columnLine, 398, 0);
 
-        batch.setColor(1, 1, 1, 1);
         batch.end();
-
-        // -------------------------
-        //    LIGNES SUPÉRIEURES
-        // -------------------------
-        shapeRenderer.setProjectionMatrix(viewport.getCamera().combined);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(1, 1, 1, gameplayAlpha * gameplayFadeOut);
-        Gdx.gl.glLineWidth(2);
-        shapeRenderer.line(0, 0, 0, 900);
-        shapeRenderer.line(400, 0, 400, 900);
-        shapeRenderer.end();
-
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(0, 0, 0, gameplayAlpha * gameplayFadeOut);
-        Gdx.gl.glLineWidth(1);
-        shapeRenderer.line(100, 0, 100, 900);
-        shapeRenderer.line(200, 0, 200, 900);
-        shapeRenderer.line(300, 0, 300, 900);
-        shapeRenderer.end();
-
 
 
         inputManager.captureInput();
@@ -261,11 +236,11 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
         // -------------------------
         if (transitionStarted) {
 
-            transitionTimer += delta * 1000;
+            transitionTimer += delta * 500;
 
             // 1) Fade-out gameplay (1s)
             if (!backgroundFadeStarted && transitionTimer <= 1000f) {
-                gameplayFadeOut = 1f - (transitionTimer / 1000f);
+                gameplayFadeOut = 1f - (transitionTimer / 200f);
                 if (gameplayFadeOut < 0f) gameplayFadeOut = 0f;
             }
 
@@ -277,12 +252,11 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
 
             // 3) Fade-out background (1s)
             if (backgroundFadeStarted) {
-                backgroundFadeOut = 1f - (transitionTimer / 1000f);
+                backgroundFadeOut = 1f - (transitionTimer / 400f);
 
                 if (backgroundFadeOut <= 0f) {
-                    game.setScreen(new ResultScreen(game));
+                    game.setScreen(new ResultScreen(game, music));
                     dispose();
-                    return;
                 }
             }
         }
@@ -353,20 +327,20 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
         if (Gdx.input.isKeyJustPressed(Input.Keys.T)) {
             goToMenu();
         }
-
     }
 
     private void goToMenu() {
         music.stop();
         game.setScreen(new MenuScreen(game));
         dispose();
+        music.dispose();
     }
     private void retryLevel() {
         music.stop();
         game.setScreen(new GameplayScreen(game));
         dispose();
+        music.dispose();
     }
-
 
     @Override
     public void dispose() {
@@ -378,6 +352,6 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
         buttonJ.dispose();
         buttonK.dispose();
         noteRenderer.dispose();
-        music.dispose();
     }
+
 }

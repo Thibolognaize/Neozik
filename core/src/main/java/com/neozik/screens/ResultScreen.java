@@ -2,6 +2,7 @@ package com.neozik.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -13,11 +14,13 @@ public class ResultScreen extends ScreenAdapter {
     private final Main game;
     private final SpriteBatch batch;
     private final BitmapFont font;
+    private final Music music;
 
-    public ResultScreen(Main game) {
+    public ResultScreen(Main game, Music music) {
         this.game = game;            // IMPORTANT : tu avais oublié ça
         this.batch = new SpriteBatch();
         this.font = new BitmapFont();
+        this.music = music;
         font.setColor(Color.WHITE);
     }
 
@@ -34,6 +37,7 @@ public class ResultScreen extends ScreenAdapter {
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
             game.setScreen(new MenuScreen(game));
+            music.dispose();
         }
     }
 
@@ -41,5 +45,6 @@ public class ResultScreen extends ScreenAdapter {
     public void dispose() {
         batch.dispose();
         font.dispose();
+
     }
 }
