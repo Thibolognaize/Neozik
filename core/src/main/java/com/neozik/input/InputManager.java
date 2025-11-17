@@ -1,28 +1,27 @@
-package com.neozik;
+package com.neozik.input;
 
-import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+
 import java.util.ArrayList;
 import java.util.List;
 
-abstract class InputManager implements ApplicationListener {
-    protected int[] controlKeys = {Input.Keys.D, Input.Keys.F, Input.Keys.J, Input.Keys.K};
-    private List<KeyStateObserver> observers = new ArrayList<>();
+public class InputManager {
 
-    // Méthode pour ajouter un observateur
+    protected int[] controlKeys = {Input.Keys.D, Input.Keys.F, Input.Keys.J, Input.Keys.K};
+    private final List<KeyStateObserver> observers = new ArrayList<>();
+
     public void addObserver(KeyStateObserver observer) {
         observers.add(observer);
     }
 
-    // Méthode pour notifier tous les observateurs
     protected void notifyObservers(String pressedKeys) {
         for (KeyStateObserver observer : observers) {
             observer.onKeyStateChanged(pressedKeys);
         }
     }
 
-    protected String captureInput() {
+    public String captureInput() {
         StringBuilder pressedKeys = new StringBuilder();
         for (int keycode : controlKeys) {
             if (Gdx.input.isKeyPressed(keycode)) {
@@ -43,7 +42,7 @@ abstract class InputManager implements ApplicationListener {
             }
         }
         String keys = pressedKeys.toString();
-        notifyObservers(keys); // Notifie les observateurs
+        notifyObservers(keys);
         return keys;
     }
 }

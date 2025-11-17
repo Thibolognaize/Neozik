@@ -1,4 +1,4 @@
-package com.neozik;
+package com.neozik.gameplay;
 
 public class Note {
 
