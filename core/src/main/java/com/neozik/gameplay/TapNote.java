@@ -1,20 +1,19 @@
 package com.neozik.gameplay;
-
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-
 /**
  * Represents a note that must be tapped at a precise moment.
  */
 public class TapNote extends Note {
-    private int duration;
-    private Texture tapTexture;
+    private int duration; // The duration for which the note is active
+    private Texture tapTexture; // The texture used to render the tap note
 
     /**
-     * Constructor for TapNote
-     * @param time
-     * @param duration
-     * @param column
+     * Constructor for TapNote.
+     *
+     * @param time The time (in seconds) when the note appears.
+     * @param duration The duration for which the note is active.
+     * @param column The column (0-3) where the note appears.
      */
     public TapNote(float time, int duration, int column) {
         super(time, column);
@@ -22,13 +21,20 @@ public class TapNote extends Note {
         this.hit = false;
     }
 
+    /**
+     * Checks if the note has been hit.
+     *
+     * @return {@code true} if the note has been hit, {@code false} otherwise.
+     */
     @Override
     public boolean isHit() {
         return hit;
     }
 
     /**
-     * @return hit status
+     * Checks if the note is activated.
+     *
+     * @return {@code false} as TapNotes are not activated in the same way as HoldNotes.
      */
     @Override
     public boolean isActivated() {
@@ -36,6 +42,8 @@ public class TapNote extends Note {
     }
 
     /**
+     * Renders the tap note on screen.
+     *
      * @param batch The {@link SpriteBatch} used to draw the note.
      */
     @Override

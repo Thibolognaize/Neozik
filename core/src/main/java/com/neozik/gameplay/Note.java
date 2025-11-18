@@ -1,5 +1,4 @@
 package com.neozik.gameplay;
-
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 /**
@@ -11,7 +10,7 @@ public abstract class Note {
     // Fields
     public boolean hit = false; // Whether the note has been tapped
     private float time; // The time (in seconds) when the note appears
-    public float endTime;
+    public float endTime; // The time (in seconds) when the note ends
     private int column;   // The column (0-3 for a 4-key game) where the note appears
 
     /**
@@ -69,11 +68,19 @@ public abstract class Note {
         // Common logic for all notes (if any)
     }
 
+    /**
+     * Checks if the note is a hold note.
+     *
+     * @return {@code false} by default, should be overridden by hold notes.
+     */
     public boolean isHold() {
         return false;
     }
-    //public abstract void update(float deltaTime, float dt);
 
-    //Define if a note is hit or not
+    /**
+     * Checks if the note has been hit.
+     *
+     * @return {@code true} if the note has been hit, {@code false} otherwise.
+     */
     public abstract boolean isHit();
 }
