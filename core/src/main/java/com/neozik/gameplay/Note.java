@@ -8,20 +8,21 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
  * It defines common properties and behaviors for all notes.
  */
 public abstract class Note {
-    public float endTime;
     // Fields
+    public boolean hit = false; // Whether the note has been tapped
     private float time; // The time (in seconds) when the note appears
-    private int lane;   // The lane (0-3 for a 4-key game) where the note appears
+    public float endTime;
+    private int column;   // The column (0-3 for a 4-key game) where the note appears
 
     /**
      * Constructs a new Note.
      *
      * @param time The time (in seconds) when the note appears.
-     * @param lane The lane (0-3) where the note appears.
+     * @param column The column (0-3) where the note appears.
      */
-    public Note(float time, int lane) {
+    public Note(float time, int column) {
         this.time = time;
-        this.lane = lane;
+        this.column = column;
     }
 
     /**
@@ -34,12 +35,12 @@ public abstract class Note {
     }
 
     /**
-     * Gets the lane where the note appears.
+     * Gets the column where the note appears.
      *
-     * @return The lane (0-3).
+     * @return The column (0-3).
      */
-    public int getLane() {
-        return lane;
+    public int getColumn() {
+        return column;
     }
 
     /**
@@ -67,4 +68,12 @@ public abstract class Note {
     public void update(float deltaTime) {
         // Common logic for all notes (if any)
     }
+
+    public boolean isHold() {
+        return false;
+    }
+    //public abstract void update(float deltaTime, float dt);
+
+    //Define if a note is hit or not
+    public abstract boolean isHit();
 }

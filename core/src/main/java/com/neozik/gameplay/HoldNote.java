@@ -16,10 +16,10 @@ public class HoldNote extends Note {
      * Constructor HoldNote
      * @param time
      * @param duration
-     * @param lane
+     * @param column
      */
-    public HoldNote(float time, float duration, int lane) {
-        super(time, lane);
+    public HoldNote(float time, float duration, int column) {
+        super(time, column);
         this.duration = duration;
         this.isHeld = false;
     }
@@ -38,6 +38,14 @@ public class HoldNote extends Note {
     public void draw(SpriteBatch batch) {
         holdBodyTexture = new Texture("keyL.png");
         holdHeadTexture = new Texture("keyT.png");
+    }
+
+    /**
+     * @return hit
+     */
+    @Override
+    public boolean isHit() {
+        return hit;
     }
 
     // Additional method specific to HoldNote

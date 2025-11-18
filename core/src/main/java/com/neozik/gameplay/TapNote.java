@@ -7,7 +7,6 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
  * Represents a note that must be tapped at a precise moment.
  */
 public class TapNote extends Note {
-    private boolean activated;  // Whether the note has been tapped
     private int duration;
     private Texture tapTexture;
 
@@ -15,24 +14,25 @@ public class TapNote extends Note {
      * Constructor for TapNote
      * @param time
      * @param duration
-     * @param lane
+     * @param column
      */
-    public TapNote(float time, int duration, int lane) {
-        super(time, lane);
+    public TapNote(float time, int duration, int column) {
+        super(time, column);
         this.duration = duration;
-        this.activated = false;
+        this.hit = false;
     }
 
     @Override
-    public boolean isActivated() {
-        return activated;
+    public boolean isHit() {
+        return hit;
     }
 
     /**
-     * Activates the note (e.g., when the player presses the correct key).
+     * @return hit status
      */
-    public void activate() {
-        this.activated = true;
+    @Override
+    public boolean isActivated() {
+        return false;
     }
 
     /**

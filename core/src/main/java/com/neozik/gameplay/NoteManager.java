@@ -8,7 +8,7 @@ public class NoteManager {
 
     public float getLastNoteTime() {
         if (notes.isEmpty()) return 0;
-        return notes.get(notes.size() - 1).time;
+        return notes.get(notes.size() - 1).getTime();
     }
 
     public void loadDemoNotes() {
@@ -84,8 +84,8 @@ public class NoteManager {
 
 
 
-        notes.add(new Note(1981,0,1));
-        notes.add(new Note(2928,0,2));
+        notes.add(new TapNote(1981,0,1));
+        notes.add(new TapNote(2928,0,2));
 //        notes.add(new Note(3559,0,1));
 //        notes.add(new Note(3717,0,3));
 //        notes.add(new Note(3875,0,0));
