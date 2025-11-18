@@ -1,4 +1,4 @@
-package com.neozik; //abcdef
+package com.neozik;
 
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.graphics.Color;
