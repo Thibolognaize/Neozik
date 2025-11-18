@@ -113,23 +113,23 @@ public class Screen extends InputManager implements ApplicationListener, KeyStat
             if (note.hit && currentTime - note.endTime > 1000)
                 continue;
 
-            float yStart = GameConfig.HIT_LINE_Y + (note.time - currentTime) * GameConfig.SCROLL_SPEED;
+            float yStart = GameConfig.HIT_LINE_Y + (note.getTime() - currentTime) * GameConfig.SCROLL_SPEED;
 
             if (note.isHold()) {
                 float yEnd = GameConfig.HIT_LINE_Y + (note.endTime - currentTime) * GameConfig.SCROLL_SPEED;
                 float height = yEnd - yStart;
 
                 // --- LONGUE NOTE SPRITE DE CORPS ---
-                batch.draw(holdNoteBodyTexture, GameConfig.COLUMN_X[note.column], yStart + 50, 100, height );
+                batch.draw(holdNoteBodyTexture, GameConfig.COLUMN_X[note.getColumn()], yStart + 50, 100, height );
 
                 // --- LONGUE NOTE SPRITE DE DÉBUT ---
-                batch.draw(noteTexture, GameConfig.COLUMN_X[note.column], yStart, 100, 100);
+                batch.draw(noteTexture, GameConfig.COLUMN_X[note.getColumn()], yStart, 100, 100);
 
                 // --- LONGUE NOTE SPRITE DE FIN ---
-                batch.draw(holdNoteHeadTexture, GameConfig.COLUMN_X[note.column], yEnd + 50, 100, 50);
+                batch.draw(holdNoteHeadTexture, GameConfig.COLUMN_X[note.getColumn()], yEnd + 50, 100, 50);
             } else {
                 // --- TAP NOTE ---
-                batch.draw(noteTexture, GameConfig.COLUMN_X[note.column], yStart, 100, 100);
+                batch.draw(noteTexture, GameConfig.COLUMN_X[note.getColumn()], yStart, 100, 100);
             }
         }
         // --- AFFICHAGE DES BOUTONS ---
