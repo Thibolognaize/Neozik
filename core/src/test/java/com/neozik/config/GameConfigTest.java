@@ -1,5 +1,6 @@
 package com.neozik.config;
 
+import com.neozik.config.GameConfig;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -8,7 +9,7 @@ public class GameConfigTest {
     @Test
     public void testScrollSpeedIsWithinBounds() {
         assertTrue(GameConfig.SCROLL_SPEED > 0.1f && GameConfig.SCROLL_SPEED <= 3,
-            "SCROLL_SPEED doit être supérieur à 0.1");
+            "SCROLL_SPEED doit être supérieur à 0.1 et inférieur ou egal à 3");
     }
 
     @Test
