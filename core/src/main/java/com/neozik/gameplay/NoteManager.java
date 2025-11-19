@@ -6,7 +6,7 @@ import java.util.List;
  */
 public class NoteManager {
     private final List<Note> notes = new ArrayList<>(); // The list of notes managed by this class
-
+    private static final float precision= 150f; // ±150ms to catch the note
     /**
      * Gets the time of the last note in the list.
      *
@@ -34,5 +34,32 @@ public class NoteManager {
      */
     public List<Note> getNotes() {
         return notes;
+    }
+
+    /**
+     * Checks if there's a note in the specified column within the hit window
+     * and removes it if found.
+     *
+     * @param column The column to check (0=D, 1=F, 2=J, 3=K)
+     * @param currentTime The current time in milliseconds
+     * @return true if a note was successfully hit and removed, false otherwise
+     */
+    public boolean suppNote(int column, float currentTime) {
+        for (int i = 0; i < notes.size(); i++) {
+            Note note = notes.get(i);
+
+            // Vérifier si la note est dans la bonne colonne
+            if (note.getColumn() != column) continue;
+
+            float timeDiff = Math.abs(note.getTime() - currentTime);
+
+            // Note est dans la fenêtre de hit
+            if (timeDiff <= precision) {
+                notes.remove(i);
+                return true; // les notes seront récuperer
+            }
+        }
+
+        return false; // Pas de note à récupérer
     }
 }
