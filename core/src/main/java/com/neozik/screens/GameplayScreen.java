@@ -16,12 +16,13 @@ import com.neozik.config.GameConfig;
 import com.neozik.gameplay.NoteManager;
 import com.neozik.gameplay.NoteRenderer;
 import com.neozik.input.InputManager;
+import com.neozik.input.KeyPressObserver;
 import com.neozik.input.KeyStateObserver;
 import com.neozik.ui.Button;
 import com.badlogic.gdx.graphics.Texture;
 
 
-public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
+public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, KeyPressObserver {
 
     private final Main game;
     private SpriteBatch batch;
@@ -75,7 +76,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
     }
 
     private void create() {
-
+        this.inputManager.addKeyPressObserver(this);
         batch = new SpriteBatch();
         mapBackgroundViewport = new ScreenViewport();
         viewport = new FitViewport(400, 900);
@@ -354,4 +355,15 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver {
         noteRenderer.dispose();
     }
 
+    @Override
+    public void onKeyPressed(int colomn) {
+        if (paused) return;
+
+        boolean hitSuccess = noteManager.suppNote(colomn, currentTime);
+
+        if (hitSuccess) {
+
+            //il faudra ajouter un effet sonore pour les notes ici
+        }
+    }
 }
