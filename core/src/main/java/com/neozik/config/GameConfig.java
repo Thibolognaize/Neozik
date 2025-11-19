@@ -26,7 +26,7 @@ public class GameConfig {
 
     /**
      * The X-coordinates of the 4 note columns.
-     * Used by {@link com.neozik.gameplay.NoteRenderer} to position the notes.
+     * Used by {@link com.neozik.gameplay.NoteRenderer} to position the notes.w
      */
     public static final float[] COLUMN_X = {0, 100, 200, 300};
 }
