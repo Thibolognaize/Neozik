@@ -10,6 +10,8 @@ public class InputManager {
 
     protected int[] controlKeys = {Input.Keys.D, Input.Keys.F, Input.Keys.J, Input.Keys.K};
     private final List<KeyStateObserver> observers = new ArrayList<>();
+    private final List<KeyPressObserver> KeyPressObservers = new ArrayList<>();
+    private boolean[] previousKeyStates = new boolean[4];
 
     public void addObserver(KeyStateObserver observer) {
         observers.add(observer);
@@ -18,6 +20,17 @@ public class InputManager {
     protected void notifyObservers(String pressedKeys) {
         for (KeyStateObserver observer : observers) {
             observer.onKeyStateChanged(pressedKeys);
+        }
+    }
+
+
+
+    public void addKeyPressObserver(KeyPressObserver observer) {
+        KeyPressObservers.add(observer);
+    }
+    protected void notifyKeyPressed(int colomn){
+        for (KeyPressObserver observer : KeyPressObservers) {
+            observer.onKeyPressed(colomn);
         }
     }
 
