@@ -36,8 +36,19 @@ public class InputManager {
 
     public String captureInput() {
         StringBuilder pressedKeys = new StringBuilder();
-        for (int keycode : controlKeys) {
-            if (Gdx.input.isKeyPressed(keycode)) {
+
+        for (int i = 0; i < controlKeys.length; i++) {
+            int keycode = controlKeys[i];
+            boolean isPressed = Gdx.input.isKeyPressed(keycode);
+
+            // Détecter le moment où la touche est enfoncée (transition)
+            if (isPressed && !previousKeyStates[i]) {
+                notifyKeyPressed(i); // colonne
+            }
+
+            previousKeyStates[i] = isPressed;
+
+            if (isPressed) {
                 switch (keycode) {
                     case Input.Keys.D:
                         pressedKeys.append('D');
