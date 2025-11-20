@@ -33,7 +33,7 @@ public class NoteManager {
     public void loadDemoNotes() {
         // Demo notes implementation
         notes.add(new TapNote(1981, 0, 1));
-        notes.add(new TapNote(2928, 3928, 2));
+        notes.add(new HoldNote(2928, 3928, 2));
         notes.add(new TapNote(3928, 0, 2));
     }
 

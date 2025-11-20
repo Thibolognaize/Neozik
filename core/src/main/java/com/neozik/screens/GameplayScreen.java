@@ -120,7 +120,6 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         font = new BitmapFont();
         font.setColor(Color.WHITE);
 
-//        music = Gdx.audio.newMusic(Gdx.files.internal("maps/overcomplexification/music.mp3"));
         music = song.music;
         music.setLooping(false);
         music.setVolume(1f);
@@ -211,7 +210,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         batch.setProjectionMatrix(viewport.getCamera().combined);
 
         batch.begin();
-        batch.setColor(1, 1, 1, gameplayAlpha * gameplayFadeOut);
+        batch.setColor(1, 1, 1, gameplayAlpha * gameplayFadeOut * GameConfig.GAMEPLAY_OPPACITY);
 
         batch.draw(gameplayBackground, 0, 0);
 
@@ -290,7 +289,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
                 backgroundFadeOut = 1f - (transitionTimer / 400f);
 
                 if (backgroundFadeOut <= 0f) {
-                    game.setScreen(new ResultScreen(game, music));
+                    game.setScreen(new ResultScreen(game, song));
                     return;
                 }
             }
@@ -373,7 +372,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
     }
     private void retryLevel() {
         music.stop();
-        game.setScreen(new SongMenuScreen(game));
+        game.setScreen(new GameplayScreen(game, song));
         dispose();
         music.dispose();
     }
@@ -387,7 +386,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         buttonF.dispose();
         buttonJ.dispose();
         buttonK.dispose();
-        noteRenderer.dispose();
+
     }
 
     @Override

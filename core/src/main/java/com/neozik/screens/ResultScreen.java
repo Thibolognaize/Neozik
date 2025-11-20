@@ -8,17 +8,18 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.Input;
 import com.neozik.Main;
+import com.neozik.music.Song;
 
 public class ResultScreen extends ScreenAdapter {
 
     private final Main game;
     private final SpriteBatch batch;
     private final BitmapFont font;
-    private final Music music;
+    private final Song song;
 
-    public ResultScreen(Main game, Music music) {
+    public ResultScreen(Main game, Song song) {
         this.game = game;
-        this.music = music;
+        this.song = song;
 
         batch = new SpriteBatch();
         font = new BitmapFont();
@@ -38,8 +39,8 @@ public class ResultScreen extends ScreenAdapter {
         batch.end();
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
-            music.stop();
-            music.dispose(); // IMPORTANT : dispose de la musique avant de changer d'écran
+            song.music.stop();
+            song.music.dispose(); // IMPORTANT : dispose de la musique avant de changer d'écran
             game.setScreen(new SongMenuScreen(game));
             dispose();
         }

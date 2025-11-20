@@ -29,4 +29,6 @@ public class GameConfig {
      * Used by {@link com.neozik.gameplay.NoteRenderer} to position the notes.w
      */
     public static final float[] COLUMN_X = {0, 100, 200, 300};
+
+    public static final float  GAMEPLAY_OPPACITY = 0.7f; // oppacité du gameplay
 }
