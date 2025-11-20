@@ -358,18 +358,15 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         buttonF.dispose();
         buttonJ.dispose();
         buttonK.dispose();
-        noteRenderer.dispose();
     }
 
     @Override
     public void onKeyPressed(int colomn) {
         if (paused) return;
-
-        boolean hitSuccess = noteManager.suppNote(colomn, currentTime);
-
+        boolean hitSuccess = noteManager.hitNote(colomn, currentTime);
         if (hitSuccess) {
-
-            //il faudra ajouter un effet sonore pour les notes ici
+            // il faudra ajouter un effet sonore pour les notes ici
         }
     }
+
 }
