@@ -18,13 +18,16 @@ import com.neozik.gameplay.NoteRenderer;
 import com.neozik.input.InputManager;
 import com.neozik.input.KeyPressObserver;
 import com.neozik.input.KeyStateObserver;
+import com.neozik.music.Song;
 import com.neozik.ui.Button;
 import com.badlogic.gdx.graphics.Texture;
+import com.neozik.screens.SongMenuScreen;
 
 
 public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, KeyPressObserver {
 
     private final Main game;
+    private final Song song;
     private SpriteBatch batch;
     private Texture mapBackground;
     private ScreenViewport mapBackgroundViewport;
@@ -47,7 +50,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
     private float viewportTimer = 0f;
     private float gameplayAlpha = 0f;
     private boolean gameplayVisible = false;
-
+    private float gameplayBgAlpha = 0.3f; // reglage de l'opacité du gameplayBackground 0 à 1
     // -----------------------------
     //     TRANSITION DE FIN
     // -----------------------------
@@ -68,8 +71,10 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
 
 
 
-    public GameplayScreen(Main game) {
+    public GameplayScreen(Main game, Song song) {
         this.game = game;
+        this.song = song;
+        this.music = song.music;
         this.inputManager = new InputManager();
         this.inputManager.addObserver(this);
         create();
@@ -81,8 +86,8 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         mapBackgroundViewport = new ScreenViewport();
         viewport = new FitViewport(400, 900);
 
-        mapBackground = new Texture("bg.jpg");
-        gameplayBackground = new Texture("gameplayBg.png");
+        mapBackground = new Texture("maps/" + song.folder + "/bg.jpg");
+        gameplayBackground = new Texture("black.png");
 
         Texture keyUp = new Texture("key.png");
         Texture keyDown = new Texture("keyD.png");
@@ -98,7 +103,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         buttonK = new Button(keyUp, keyDown, GameConfig.COLUMN_X[3], 5);
 
 
-        noteManager = new NoteManager();
+        noteManager = new NoteManager(song.notes);
         noteManager.loadDemoNotes();
 
         noteRenderer = new NoteRenderer();
@@ -106,7 +111,8 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         font = new BitmapFont();
         font.setColor(Color.WHITE);
 
-        music = Gdx.audio.newMusic(Gdx.files.internal("map/overcomplexification/overcomplexification.mp3"));
+//        music = Gdx.audio.newMusic(Gdx.files.internal("maps/overcomplexification/music.mp3"));
+        music = song.music;
         music.setLooping(false);
         music.setVolume(1f);
 
@@ -257,7 +263,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
 
                 if (backgroundFadeOut <= 0f) {
                     game.setScreen(new ResultScreen(game, music));
-                    dispose();
+                    return;
                 }
             }
         }
@@ -332,13 +338,13 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
 
     private void goToMenu() {
         music.stop();
-        game.setScreen(new MenuScreen(game));
+        game.setScreen(new SongMenuScreen(game));
         dispose();
         music.dispose();
     }
     private void retryLevel() {
         music.stop();
-        game.setScreen(new GameplayScreen(game));
+        game.setScreen(new SongMenuScreen(game));
         dispose();
         music.dispose();
     }
