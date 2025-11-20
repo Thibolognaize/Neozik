@@ -28,9 +28,9 @@ public class InputManager {
     public void addKeyPressObserver(KeyPressObserver observer) {
         KeyPressObservers.add(observer);
     }
-    protected void notifyKeyPressed(int colomn){
+    protected void notifyKeyPressed(int column){
         for (KeyPressObserver observer : KeyPressObservers) {
-            observer.onKeyPressed(colomn);
+            observer.onKeyPressed(column);
         }
     }
 
