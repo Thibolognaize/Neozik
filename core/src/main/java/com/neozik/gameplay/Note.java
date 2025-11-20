@@ -50,13 +50,6 @@ public abstract class Note {
      */
     public abstract boolean isActivated();
 
-    /**
-     * Abstract method to render the note on screen.
-     * Subclasses must implement this method to define their visual appearance.
-     *
-     * @param batch The {@link SpriteBatch} used to draw the note.
-     */
-    public abstract void draw(SpriteBatch batch);
 
     /**
      * Updates the note's state (e.g., position, animation).
@@ -76,6 +69,8 @@ public abstract class Note {
     public boolean isHold() {
         return false;
     }
+
+    public abstract void draw(SpriteBatch batch, float currentTime);
 
     /**
      * Checks if the note has been hit.

@@ -1,12 +1,15 @@
 package com.neozik.gameplay;
+
 import java.util.ArrayList;
 import java.util.List;
+
 /**
  * Manages a list of notes and provides methods to manipulate them.
  */
 public class NoteManager {
     private final List<Note> notes = new ArrayList<>(); // The list of notes managed by this class
-    private static final float precision= 150f; // ±150ms to catch the note
+    private static final float HIT_WINDOW = 150f; // ±150ms to catch the note
+
     /**
      * Gets the time of the last note in the list.
      *
@@ -18,13 +21,15 @@ public class NoteManager {
     }
 
     /**
+     * TODO: A remplacer par un lecteur de fichier csv pour lire les notes
      * Loads demo notes into the list.
      * This method is used to populate the list with default notes for demonstration purposes.
      */
     public void loadDemoNotes() {
         // Demo notes implementation
         notes.add(new TapNote(1981, 0, 1));
-        notes.add(new TapNote(2928, 0, 2));
+        notes.add(new TapNote(2928, 2));
+        notes.add(new HoldNote(3000, 3300, 3));
     }
 
     /**
@@ -44,22 +49,18 @@ public class NoteManager {
      * @param currentTime The current time in milliseconds
      * @return true if a note was successfully hit and removed, false otherwise
      */
-    public boolean suppNote(int column, float currentTime) {
+    public boolean hitNote(int column, float currentTime) {
         for (int i = 0; i < notes.size(); i++) {
             Note note = notes.get(i);
-
-            // Vérifier si la note est dans la bonne colonne
+            // Check if the note is in the correct column
             if (note.getColumn() != column) continue;
-
             float timeDiff = Math.abs(note.getTime() - currentTime);
-
-            // Note est dans la fenêtre de hit
-            if (timeDiff <= precision) {
+            // Note is within the hit window
+            if (timeDiff <= HIT_WINDOW) {
                 notes.remove(i);
-                return true; // les notes seront récuperer
+                return true; // Note was hit and removed
             }
         }
-
-        return false; // Pas de note à récupérer
+        return false; // No note was hit
     }
 }
