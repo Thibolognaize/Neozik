@@ -17,27 +17,29 @@ public class ResultScreen extends ScreenAdapter {
     private final Music music;
 
     public ResultScreen(Main game, Music music) {
-        this.game = game;            // IMPORTANT : tu avais oublié ça
-        this.batch = new SpriteBatch();
-        this.font = new BitmapFont();
+        this.game = game;
         this.music = music;
+
+        batch = new SpriteBatch();
+        font = new BitmapFont();
         font.setColor(Color.WHITE);
     }
 
     @Override
     public void render(float delta) {
+
         Gdx.gl.glClearColor(0, 0, 0, 1f);
         Gdx.gl.glClear(Gdx.gl.GL_COLOR_BUFFER_BIT);
 
         batch.begin();
         font.draw(batch, "FIN DU NIVEAU", 100, 500);
         font.draw(batch, "Merci d'avoir joué !", 100, 450);
-        font.draw(batch, "(Appuyez sur ENTER pour revenir au menu)", 100, 400);
+        font.draw(batch, "(ENTER = Menu)", 100, 400);
         batch.end();
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
-            game.setScreen(new MenuScreen(game));
-            music.dispose();
+            music.stop();          // 🔥 STOP proprement
+            game.setScreen(new SongMenuScreen(game));   // 🔥 Retour menu
         }
     }
 
@@ -45,6 +47,6 @@ public class ResultScreen extends ScreenAdapter {
     public void dispose() {
         batch.dispose();
         font.dispose();
-
+        // ❌ PAS de music.dispose() ici !
     }
 }
