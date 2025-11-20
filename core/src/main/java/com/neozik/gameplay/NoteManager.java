@@ -7,7 +7,7 @@ import java.util.List;
  * Manages a list of notes and provides methods to manipulate them.
  */
 public class NoteManager {
-    private final List<Note> notes; // The list of notes managed by this class
+    private List<Note> notes; // The list of notes managed by this class
     private static final float precision= 150f; // ±150ms to catch the note
     /**
      * Gets the time of the last note in the list.
