@@ -61,7 +61,7 @@ public class NoteManager {
             if (note.getColumn() != column) continue;
             float timeDiff = Math.abs(note.getTime() - currentTime);
             // Note is within the hit window
-            if (timeDiff <= HIT_WINDOW) {
+            if (timeDiff <= precision) {
                 notes.remove(i);
                 return true; // Note was hit and removed
             }

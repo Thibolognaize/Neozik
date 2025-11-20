@@ -38,8 +38,10 @@ public class ResultScreen extends ScreenAdapter {
         batch.end();
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
-            music.stop();          // 🔥 STOP proprement
-            game.setScreen(new SongMenuScreen(game));   // 🔥 Retour menu
+            music.stop();
+            music.dispose(); // IMPORTANT : dispose de la musique avant de changer d'écran
+            game.setScreen(new SongMenuScreen(game));
+            dispose();
         }
     }
 
@@ -47,6 +49,6 @@ public class ResultScreen extends ScreenAdapter {
     public void dispose() {
         batch.dispose();
         font.dispose();
-        // ❌ PAS de music.dispose() ici !
+        // Ne pas disposer music ici car déjà fait dans render()
     }
 }
