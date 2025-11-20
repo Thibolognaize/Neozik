@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -51,6 +52,13 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
     private float gameplayAlpha = 0f;
     private boolean gameplayVisible = false;
     private float gameplayBgAlpha = 0.3f; // reglage de l'opacité du gameplayBackground 0 à 1
+    private ShapeRenderer Rectangle;
+    private static final float ZONE_WIDTH = 400f; // Largeur totale du viewport
+    private static final float ZONE_HEIGHT = 50f; // Hauteur de chaque zone
+    private static final float TOP_ZONE_Y = 194f; // Juste au-dessus des inputs (94 + 100)
+    private static final float BOTTOM_ZONE_Y = -50f; // Juste en dessous des inputs
+    private boolean zones = false; //pour afficher les zones
+
     // -----------------------------
     //     TRANSITION DE FIN
     // -----------------------------
@@ -81,6 +89,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
     }
 
     private void create() {
+
         this.inputManager.addKeyPressObserver(this);
         batch = new SpriteBatch();
         mapBackgroundViewport = new ScreenViewport();
@@ -117,6 +126,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         music.setVolume(1f);
 
         shapeRenderer = new ShapeRenderer();
+        Rectangle = new ShapeRenderer();
     }
 
     @Override
@@ -224,9 +234,27 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
 
         batch.end();
 
+        // Dessiner les zones invisibles (optionnel, pour debug)
+        if (zones) {
+            viewport.apply();
+            Rectangle.setProjectionMatrix(viewport.getCamera().combined);
+            Rectangle.begin(ShapeRenderer.ShapeType.Line);
 
+            // Zone du haut (rouge)
+            Rectangle.setColor(1, 0, 0, 0.5f);
+            Rectangle.rect(0, TOP_ZONE_Y, ZONE_WIDTH, ZONE_HEIGHT);
+
+            // Zone du bas (bleu)
+            Rectangle.setColor(0, 0, 1, 0.5f);
+            Rectangle.rect(0, BOTTOM_ZONE_Y, ZONE_WIDTH, ZONE_HEIGHT);
+
+            Rectangle.end();
+        }
         inputManager.captureInput();
-
+// Appuyez sur la touche B pour toggle les zones de debug
+        if (Gdx.input.isKeyJustPressed(Input.Keys.B)) {
+            zones = !zones;
+        }
 
         // -------------------------
         //  DÉTECTER FIN DES NOTES
@@ -327,6 +355,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
 
         batch.end();
 
+
         // --- INPUT DU MENU ---
         if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.R)) {
             retryLevel();
@@ -358,6 +387,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         buttonF.dispose();
         buttonJ.dispose();
         buttonK.dispose();
+        noteRenderer.dispose();
     }
 
     @Override
