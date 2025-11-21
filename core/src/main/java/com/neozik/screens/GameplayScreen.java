@@ -19,13 +19,14 @@ import com.neozik.gameplay.NoteRenderer;
 import com.neozik.input.InputManager;
 import com.neozik.input.KeyPressObserver;
 import com.neozik.input.KeyStateObserver;
+import com.neozik.input.KeyStayPressObserver;
 import com.neozik.music.Song;
 import com.neozik.ui.Button;
 import com.badlogic.gdx.graphics.Texture;
 import com.neozik.screens.SongMenuScreen;
 
 
-public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, KeyPressObserver {
+public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, KeyPressObserver , KeyStayPressObserver {
 
     private final Main game;
     private final Song song;
@@ -91,6 +92,8 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
     private void create() {
 
         this.inputManager.addKeyPressObserver(this);
+        this.inputManager.addKeyStayPressObserver(this);
+
         batch = new SpriteBatch();
         mapBackgroundViewport = new ScreenViewport();
         viewport = new FitViewport(400, 900);
@@ -251,6 +254,8 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
             Rectangle.end();
         }
         inputManager.captureInput();
+        noteManager.updateHoldNotes(currentTime);
+        noteManager.suppNoteOut(currentTime);
 // Appuyez sur la touche B pour toggle les zones de debug
         if (Gdx.input.isKeyJustPressed(Input.Keys.B)) {
             zones = !zones;
@@ -260,7 +265,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         //  DÉTECTER FIN DES NOTES
         // -------------------------
         if (!transitionStarted &&
-            currentTime > noteManager.getLastNoteTime() + 500)
+            currentTime > noteManager.getLastNoteTime() + 10000)
         {
             transitionStarted = true;
             transitionTimer = 0f;
@@ -387,7 +392,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         buttonF.dispose();
         buttonJ.dispose();
         buttonK.dispose();
-        noteRenderer.dispose();
+//        noteRenderer.dispose();
     }
 
     @Override
@@ -399,4 +404,10 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         }
     }
 
+    @Override
+    public void onKeyStayPress(int column) {
+        if (paused) return;
+
+        noteManager.onKeyStayPress(column, currentTime);
+    }
 }
