@@ -225,7 +225,15 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         batch.draw(J,  200, 94, 100, 100);
         batch.draw(K,  300, 94, 100, 100);
 
+
         noteRenderer.render(batch, noteManager.getNotes(), currentTime);
+
+
+// Masquer tout ce qui dépasse en bas avec un rectangle noir
+        batch.setColor(0, 0, 0, 1);
+        batch.draw(gameplayBackground, 0, -100, 400, 196); // Rectangle noir en bas
+        batch.setColor(1, 1, 1, gameplayAlpha * gameplayFadeOut);
+
 
         buttonD.draw(batch);
         buttonF.draw(batch);
@@ -237,7 +245,6 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
 
         batch.end();
 
-        // Dessiner les zones invisibles (optionnel, pour debug)
         if (zones) {
             viewport.apply();
             Rectangle.setProjectionMatrix(viewport.getCamera().combined);
@@ -255,8 +262,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         }
         inputManager.captureInput();
         noteManager.updateHoldNotes(currentTime);
-        noteManager.suppNoteOut(currentTime);
-// Appuyez sur la touche B pour toggle les zones de debug
+// Appuyez sur la touche B pour toggle les zones
         if (Gdx.input.isKeyJustPressed(Input.Keys.B)) {
             zones = !zones;
         }

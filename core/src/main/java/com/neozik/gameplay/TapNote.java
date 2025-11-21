@@ -9,6 +9,7 @@ import com.neozik.config.GameConfig;
 public class TapNote extends Note {
     private int duration; // The duration for which the note is active
     private Texture tapTexture; // The texture used to render the tap note
+    private static final float MIN_Y = -50f; // Limite de visibilité en bas
 
     /**
      * Constructor for TapNote.
@@ -64,5 +65,8 @@ public class TapNote extends Note {
     public void draw(SpriteBatch batch, float currentTime) {
         float yStart = GameConfig.HIT_LINE_Y + (getTime() - currentTime) * GameConfig.SCROLL_SPEED;
         batch.draw(tapTexture, GameConfig.COLUMN_X[getColumn()], yStart, 100, 100);
+        if (yStart >= MIN_Y) {
+            batch.draw(tapTexture, GameConfig.COLUMN_X[getColumn()], yStart, 100, 100);
+        }
     }
 }

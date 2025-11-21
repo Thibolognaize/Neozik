@@ -1,5 +1,6 @@
 package com.neozik.gameplay;
 
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.neozik.config.GameConfig;
 
 import java.util.ArrayList;
@@ -38,7 +39,8 @@ public class NoteManager {
         // Demo notes implementation
         notes.add(new TapNote(1981, 0, 1));
         notes.add(new TapNote(2928, 0, 2));
-        notes.add(new HoldNote(5600, 111000, 1));
+        notes.add(new HoldNote(5600, 11000, 1));
+        notes.add(new HoldNote(5600, 11000, 1));
 
     }
 
@@ -133,41 +135,4 @@ public class NoteManager {
         }
     }
 
-    public void suppNoteOut(float currentTime){
-        notes.removeIf(note -> {
-            if (note instanceof HoldNote) {
-                HoldNote holdNote = (HoldNote) note;
-
-                // Ne PAS supprimer si la hold est activement maintenue
-                if (holdNote.isActivated()) {
-                    System.out.println("Hold note active, on ne supprime pas (colonne " + holdNote.getColumn() + ")");
-                    return false;
-                }
-
-                // Pour les hold notes NON activées : vérifier si la TÊTE est sortie
-                float headY = GameConfig.HIT_LINE_Y + (holdNote.getEndTime() - currentTime) * GameConfig.SCROLL_SPEED;
-
-                if (headY < zoneInferieure) {
-                    // Libérer la hold active si elle existe (normalement ne devrait pas arriver)
-                    for (int i = 0; i < 4; i++) {
-                        if (activeHolds[i] == holdNote) {
-                            activeHolds[i] = null;
-                        }
-                    }
-                    System.out.println("Hold note manquée (sortie d'écran) colonne " + holdNote.getColumn());
-                    return true;
-                }
-
-                return false;
-            } else {
-                // Pour les tap notes : vérifier si elles sont sorties en bas
-                float noteY = GameConfig.HIT_LINE_Y + (note.getTime() - currentTime) * GameConfig.SCROLL_SPEED;
-                if (noteY < zoneInferieure) {
-                    System.out.println("Tap note manquée (sortie d'écran) colonne " + note.getColumn());
-                    return true;
-                }
-                return false;
-            }
-        });
-    }
 }

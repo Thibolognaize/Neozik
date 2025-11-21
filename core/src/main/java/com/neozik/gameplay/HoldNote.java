@@ -13,6 +13,7 @@ public class HoldNote extends Note {
     private Texture holdBodyTexture; // The texture used to render the body of the hold note
     private Texture holdHeadTexture; // The texture used to render the head of the hold note
     private Texture tapTexture;
+    private static final float MIN_Y = -50f; // Limite de visibilité en bas
 
     /**
      * Constructor for HoldNote.
@@ -51,10 +52,43 @@ public class HoldNote extends Note {
     public void draw(SpriteBatch batch, float currentTime) {
         float yStart = GameConfig.HIT_LINE_Y + (getTime() - currentTime) * GameConfig.SCROLL_SPEED;
         float yEnd = GameConfig.HIT_LINE_Y + (endTime - currentTime) * GameConfig.SCROLL_SPEED;
-        float height = yEnd - yStart;
-        batch.draw(holdBodyTexture, GameConfig.COLUMN_X[getColumn()], yStart + 50, 100, height);
-        batch.draw(tapTexture, GameConfig.COLUMN_X[getColumn()], yStart, 100, 100);
-        batch.draw(holdHeadTexture, GameConfig.COLUMN_X[getColumn()], yEnd + 50, 100, 50);
+
+        // Clipper yStart et yEnd pour ne pas dépasser en bas
+        float clippedYStart = Math.max(yStart, MIN_Y);
+        float clippedYEnd = Math.max(yEnd, MIN_Y);
+
+        // Ne dessiner que si au moins une partie est visible
+        if (clippedYEnd > MIN_Y) {
+
+            // Calculer la hauteur ajustée
+            float height = clippedYEnd - clippedYStart;
+
+            // Dessiner le corps de la hold note (body)
+            if (height > 0) {
+                float bodyY = clippedYStart + 50;
+
+                // Ajuster la hauteur si yStart était en dessous de MIN_Y
+                float bodyHeight = height;
+                if (yStart < MIN_Y) {
+                    bodyHeight = clippedYEnd - MIN_Y;
+                    bodyY = MIN_Y + 50;
+                }
+
+                if (bodyHeight > 0) {
+                    batch.draw(holdBodyTexture, GameConfig.COLUMN_X[getColumn()], bodyY, 100, bodyHeight);
+                }
+            }
+
+            // Dessiner la base (tap texture) seulement si visible
+            if (yStart >= MIN_Y) {
+                batch.draw(tapTexture, GameConfig.COLUMN_X[getColumn()], yStart, 100, 100);
+            }
+
+            // Dessiner la tête seulement si visible
+            if (yEnd >= MIN_Y) {
+                batch.draw(holdHeadTexture, GameConfig.COLUMN_X[getColumn()], yEnd + 50, 100, 50);
+            }
+        }
     }
 
     /**
