@@ -11,6 +11,7 @@ public class InputManager {
     protected int[] controlKeys = {Input.Keys.D, Input.Keys.F, Input.Keys.J, Input.Keys.K};
     private final List<KeyStateObserver> observers = new ArrayList<>();
     private final List<KeyPressObserver> KeyPressObservers = new ArrayList<>();
+    private final List<KeyStayPressObserver> KeyStayPressObservers = new ArrayList<>();
     private boolean[] previousKeyStates = new boolean[4];
 
     public void addObserver(KeyStateObserver observer) {
@@ -34,6 +35,16 @@ public class InputManager {
         }
     }
 
+    public void addKeyStayPressObserver(KeyStayPressObserver observer) {
+        KeyStayPressObservers.add(observer);
+    }
+
+    protected void notifyKeyStayPress(int column) {
+        for (KeyStayPressObserver observer : KeyStayPressObservers) {
+            observer.onKeyStayPress(column);
+        }
+    }
+
     public String captureInput() {
         StringBuilder pressedKeys = new StringBuilder();
 
@@ -41,11 +52,14 @@ public class InputManager {
             int keycode = controlKeys[i];
             boolean isPressed = Gdx.input.isKeyPressed(keycode);
 
-            // Détecter le moment où la touche est enfoncée (transition)
+            // Détecter le moment où la touche est enfoncée
             if (isPressed && !previousKeyStates[i]) {
                 notifyKeyPressed(i); // colonne
             }
-
+            //Détecter le moment où la touche est RELÂCHÉE
+            if (!isPressed && previousKeyStates[i]) {
+                notifyKeyStayPress(i);
+            }
             previousKeyStates[i] = isPressed;
 
             if (isPressed) {
