@@ -80,6 +80,31 @@ public class NoteManager {
         }
         return false; // No note was hit
     }
+    public NoteHitResult hitNoteAdvanced(int column, float currentTime) {
+
+        for (int i = 0; i < notes.size(); i++) {
+            Note note = notes.get(i);
+
+            if (note.getColumn() != column) continue;
+
+            float diff = Math.abs(note.getTime() - currentTime);
+
+            Judgement j;
+
+            if (diff <= 20)       j = Judgement.MARVELOUS;
+            else if (diff <= 40)  j = Judgement.PERFECT;
+            else if (diff <= 80)  j = Judgement.GREAT;
+            else if (diff <= 120) j = Judgement.GOOD;
+            else if (diff <= 140) j = Judgement.BAD;
+            else if (diff <= 160) j = Judgement.MISS;
+            else continue; // when the note is too far then no hit
+
+            notes.remove(i);
+            return new NoteHitResult(j, note);
+        }
+
+        return null;
+    }
 
     /**
      * @param column

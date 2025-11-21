@@ -14,7 +14,7 @@ public class GameConfig {
      * Determines how fast the notes move down the screen.
      * </p>
      */
-    public static final float SCROLL_SPEED = 1.4f;
+    public static final float SCROLL_SPEED = 1.5f;
 
     /**
      * The Y-coordinate of the hit line, in pixels.

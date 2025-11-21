@@ -33,7 +33,7 @@ public class SongMenuScreen extends ScreenAdapter {
         "MakenCat - DanceCap - 2",
         "Creepy Nuts - Otonoke (TV Size)",
         "Raphlesia - PSYCHO-BOMB",
-        "overcomplexification",
+        "DEV test",
         "Block B - HER",
         "MakenCat - DanceCap - 2",
         "Creepy Nuts - Otonoke (TV Size)",
