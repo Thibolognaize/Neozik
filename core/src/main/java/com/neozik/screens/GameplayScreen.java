@@ -8,7 +8,6 @@ import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -113,7 +112,6 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
 
 
         noteManager = new NoteManager(song.notes);
-        noteManager.loadDemoNotes();
 
         noteRenderer = new NoteRenderer();
 
