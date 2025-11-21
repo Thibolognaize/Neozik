@@ -1,10 +1,12 @@
 package com.neozik.music;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.audio.Music;
+import com.neozik.gameplay.HoldNote;
 import com.neozik.gameplay.Note;
+import com.neozik.gameplay.TapNote;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class SongLoader {
@@ -20,7 +22,9 @@ public class SongLoader {
 
         // 3) Charger le CSV
         String chartPath = "maps/" + folderName + "/chart.csv";
-        List<String> lines = Gdx.files.internal(chartPath).readString().lines().toList();
+        String fileContent = Gdx.files.internal(chartPath).readString();
+        List<String> lines = Arrays.asList(fileContent.split("\r?\n")); // Split le contenu avec les retours a la ligne
+
 
         song.notes = parseCsv(lines);
 
@@ -34,13 +38,17 @@ public class SongLoader {
         for (String line : lines) {
             if (line.startsWith("#")) continue; // commentaire
 
-            String[] data = line.split(",");
+            String[] data = line.split(","); // La séparation des csv est : ','
 
-            float time = Float.parseFloat(data[0]);
-            float end = Float.parseFloat(data[1]);
-            int col   = Integer.parseInt(data[2]);
+            float time = Float.parseFloat(data[0]); // Premiere column = time
+            float end = Float.parseFloat(data[1]); // Deuxieme column = endTime
+            int col   = Integer.parseInt(data[2]); // 3 eme = placement
 
-//            notes.add(new Note(time, end, col));
+            if (end != 0) {
+                notes.add(new HoldNote(time, end, col));
+            } else {
+                notes.add(new TapNote(time, col));
+            }
         }
 
         return notes;
