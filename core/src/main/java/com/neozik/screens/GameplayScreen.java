@@ -211,6 +211,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         batch.setColor(1, 1, 1, gameplayAlpha * gameplayFadeOut * GameConfig.GAMEPLAY_OPPACITY);
 
         batch.draw(gameplayBackground, 0, 0);
+        batch.setColor(1,1,1,gameplayAlpha * gameplayFadeOut );
 
 //        font.draw(batch, "---------------------------------- HIT LINE ---------------------------------", 0, GameConfig.HIT_LINE_Y);
 
