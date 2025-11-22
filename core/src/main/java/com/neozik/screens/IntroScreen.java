@@ -13,7 +13,7 @@ public class IntroScreen implements Screen {
     private SpriteBatch batch;
 
     private Texture welcome;
-    private Music introMusic;
+
 
     private float alpha = 0f;          // transparence logo
     private float timer = 0f;
@@ -29,11 +29,11 @@ public class IntroScreen implements Screen {
     public void show() {
         batch = new SpriteBatch();
 
-        welcome = new Texture("welcome to neozik.png");         // ton logo
-        introMusic = Gdx.audio.newMusic(Gdx.files.internal("neozik-theme.mp3"));
+        welcome = new Texture("welcome to neozik.png");
 
-        introMusic.setVolume(1f);
-        introMusic.play();
+        // AVANT : relançait le thème encore !
+        // APRÈS :
+        game.audio.playTheme();
     }
 
     @Override
@@ -70,7 +70,7 @@ public class IntroScreen implements Screen {
 
             case END:
 
-                game.setScreen(new MenuScreen(game, introMusic));
+                game.setScreen(new MenuScreen(game));
                 dispose();
                 return;
         }

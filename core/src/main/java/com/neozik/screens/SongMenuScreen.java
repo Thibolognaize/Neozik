@@ -27,17 +27,19 @@ public class SongMenuScreen extends ScreenAdapter {
     private SpriteBatch bgBatch;
     private Texture currentBackground;
 
+    private InputMultiplexer multiplexer;
+
     private final String[] songs = {
         "overcomplexification",
         "Block B - HER",
         "MakenCat - DanceCap - 2",
+        "DEV test",
+        "t+pazolite - T+ VS SHARK",
         "Creepy Nuts - Otonoke (TV Size)",
         "Raphlesia - PSYCHO-BOMB",
-        "DEV test",
-        "Block B - HER",
-        "MakenCat - DanceCap - 2",
-        "Creepy Nuts - Otonoke (TV Size)",
-        "Raphlesia - PSYCHO-BOMB"
+        "Hommarju - Sahara",
+        "YUNG KAGE - OLIVIA",
+        "Kenshi Yonezu - KICK BACK",
     };
 
     public SongMenuScreen(Main game) {
@@ -50,13 +52,37 @@ public class SongMenuScreen extends ScreenAdapter {
     public void show() {
 
         bgBatch = new SpriteBatch();
-        stage = new Stage(new FitViewport(1280, 720));
+        stage = new Stage(new FitViewport(1280,720));
 
         initSongListUI();
-        initInput();
-
         updateSelection();
+
+        game.audio.stopTheme();
+
+        multiplexer = new InputMultiplexer();
+        multiplexer.addProcessor(stage);
+        multiplexer.addProcessor(new InputAdapter() {
+
+            @Override
+            public boolean scrolled(float amountX, float amountY) {
+                if (amountY > 0) moveSelection(1);
+                else if (amountY < 0) moveSelection(-1);
+                return true;
+            }
+
+            @Override
+            public boolean keyDown(int keycode) {
+                if (keycode == Input.Keys.DOWN) moveSelection(1);
+                if (keycode == Input.Keys.UP) moveSelection(-1);
+                if (keycode == Input.Keys.ENTER) launchSelected();
+                return true;
+            }
+        });
+
+        Gdx.input.setInputProcessor(multiplexer);
     }
+
+
 
     private void initSongListUI() {
 
@@ -155,14 +181,20 @@ public class SongMenuScreen extends ScreenAdapter {
     @Override
     public void render(float delta) {
 
-        // --- fond ---
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         if (currentBackground != null) {
             bgBatch.begin();
-            bgBatch.setColor(1, 1, 1, 0.25f);
-            bgBatch.draw(currentBackground, 0, 0, 1280, 720);
+            bgBatch.setColor(1, 1, 1, 0.90f);
+
+            drawBackgroundCover(
+                bgBatch,
+                currentBackground,
+                stage.getViewport().getWorldWidth(),
+                stage.getViewport().getWorldHeight()
+            );
+
             bgBatch.setColor(1, 1, 1, 1);
             bgBatch.end();
         }
@@ -177,4 +209,27 @@ public class SongMenuScreen extends ScreenAdapter {
         if (bgBatch != null) bgBatch.dispose();
         if (currentBackground != null) currentBackground.dispose();
     }
+
+    @Override
+    public void hide() {
+        Gdx.input.setInputProcessor(null);
+    }
+
+    private void drawBackgroundCover(SpriteBatch batch, Texture bg, float screenW, float screenH) {
+        float imgW = bg.getWidth();
+        float imgH = bg.getHeight();
+
+        float scaleX = screenW / imgW;
+        float scaleY = screenH / imgH;
+        float scale = Math.max(scaleX, scaleY);
+
+        float drawW = imgW * scale;
+        float drawH = imgH * scale;
+
+        float drawX = (screenW - drawW) / 2f;
+        float drawY = (screenH - drawH) / 2f;
+
+        batch.draw(bg, drawX, drawY, drawW, drawH);
+    }
 }
+
