@@ -67,6 +67,23 @@ subprojects {
     maven { url 'https://central.sonatype.com/repository/maven-snapshots/' }
     maven { url 'https://jitpack.io' }
   }
+  // ========== AJOUT POUR LES TESTS ==========
+  // Configuration pour JUnit 5
+  test {
+    useJUnitPlatform()
+  }
+
+  // Dépendances de test
+  dependencies {
+    // JUnit 5 (Jupiter)
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.1'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.1'
+
+    // Mockito pour les mocks
+    testImplementation 'org.mockito:mockito-core:5.8.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.8.0'
+  }
+  // ========== FIN AJOUT ==========
 }
 
 eclipse.project.name = 'test' + '-parent'
