@@ -80,6 +80,19 @@ public class NoteManager {
         }
         return false; // No note was hit
     }
+
+    /**
+     * Attempts to judge a note on a given column based on the current time.
+     * This method cycles through all notes and checks if a note matches the
+     * column that was hit. If so, it calculates the time difference between
+     * when the player pressed and the expected timing of the note.
+     * If a note matches and can be judged, it is removed from the list and
+     * the method returns a {@link NoteHitResult}.
+     * If no valid note is found, the method returns {@code null}.
+     * @param column The column the player pressed.
+     * @param currentTime The current time of the song (in milliseconds or seconds depending on your system).
+     * @return A {@link NoteHitResult} containing the judgment and the note hit or {@code null} if no note was judged.
+     */
     public NoteHitResult hitNoteAdvanced(int column, float currentTime) {
 
         for (int i = 0; i < notes.size(); i++) {
@@ -107,8 +120,11 @@ public class NoteManager {
     }
 
     /**
-     * @param column
-     * @param currentTime
+     * Handles the logic when a key is held down for a Hold Note.
+     * This method checks if a {@link HoldNote} is active on the given column.
+     *  In all cases, the note is removed and the active hold location is freed.
+     * @param column The column where the key is held down.
+     * @param currentTime The current time used to check the hold duration.
      */
     public void onKeyStayPress(int column, float currentTime) {
         HoldNote holdNote = activeHolds[column];

@@ -32,6 +32,11 @@ import com.neozik.screens.SongMenuScreen;
 
 import java.util.Iterator;
 
+/**
+ * Main gameplay screen responsible for rendering notes, processing input,
+ * updating timers, and managing scoring logic. This class handles both
+ * tap notes and hold notes while interacting with the InputManager.
+ */
 public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, KeyPressObserver {
 
 //  VARIABLE : GENERAL
@@ -98,6 +103,11 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
 
 
 //#################################################################   CONSTRUCTOR   #################################################################
+    /**
+     * Creates a new gameplay instance with preloaded notes and initial settings.
+     *
+     * @param game Reference to the main game object.
+     */
     public GameplayScreen(Main game, Song song) {
         this.game = game;
         this.song = song;
