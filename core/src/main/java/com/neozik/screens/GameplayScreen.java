@@ -30,6 +30,8 @@ import com.neozik.ui.Button;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.neozik.screens.SongMenuScreen;
+import com.neozik.performance.ResultData;
+
 
 import java.util.Iterator;
 
@@ -87,6 +89,15 @@ private int score = 0;
     private float judgementScale = 1f;
     private float judgementTimer = 0f;
     private static final float JUDGEMENT_FADE_TIME = 300f; // ms
+
+    // VARIABLE : STATS TO COUNT HOW MANY MARVELOUS ECT... THE PLAYER DID
+    private int countMarvelous = 0;
+    private int countPerfect = 0;
+    private int countGreat = 0;
+    private int countGood = 0;
+    private int countBad = 0;
+    private int countMiss = 0;
+    private int totalNotes = 0;
 
     //  VARIABLE : END TRANSITION
     private boolean transitionStarted = false;
@@ -153,6 +164,7 @@ private int score = 0;
 
         shapeRenderer = new ShapeRenderer();
         Rectangle = new ShapeRenderer();
+        totalNotes = song.notes.size();
     }
 
 
@@ -319,6 +331,7 @@ private int score = 0;
                 lastJudgement = Judgement.MISS;
                 combo = 0;
                 triggerJudgementSprite(Judgement.MISS);
+                countMiss++;
                 it.remove();
             }
         }
@@ -392,12 +405,28 @@ private int score = 0;
 
         // 3) Background fade-out
         if (backgroundFadeStarted) {
-            backgroundFadeOut = 1f - (transitionTimer / 400f);
+            backgroundFadeOut = 1f - (transitionTimer / 1000f);
             if (backgroundFadeOut <= 0f) {
-                // IMPORTANT : on NE STOPPE PAS la musique ici
-                game.setScreen(new ResultScreen(game, song));
+                ResultData data = new ResultData( // make a data variable to store all the data to send to resultScreen
+                    score,
+                    combo,
+                    maxCombo,
+                    getAccuracy(),
+                    countMarvelous,
+                    countPerfect,
+                    countGreat,
+                    countGood,
+                    countBad,
+                    countMiss,
+                    calculateRank(getAccuracy()),
+                    song
+                );
+
+                game.setScreen(new ResultScreen(game, data));
             }
+
         }
+
     }
 
     //#################################################################   METHODE THAT SIZES THE BACKGROUND PROPERLY   #################################################################
@@ -442,6 +471,16 @@ private int score = 0;
         lastJudgement = result.judgement;
         triggerJudgementSprite(result.judgement);
 
+        // stats counter
+        switch(result.judgement) {
+            case MARVELOUS: countMarvelous++; break;
+            case PERFECT:   countPerfect++; break;
+            case GREAT:     countGreat++; break;
+            case GOOD:      countGood++; break;
+            case BAD:       countBad++; break;
+            case MISS:      countMiss++; break;
+        }
+
         // Combo / score
         if (result.judgement == Judgement.MISS || result.judgement == Judgement.BAD) {
             combo = 0;
@@ -451,6 +490,34 @@ private int score = 0;
         }
 
         score += result.judgement.score * (1 + combo / 50f);
+    }
+
+
+    //#################################################################   ACCURACY CALCULATION  #################################################################
+    public float getAccuracy() {
+        float totalWeight =
+            countMarvelous * 320 +
+                countPerfect   * 300 +
+                countGreat     * 200 +
+                countGood      * 100 +
+                countBad       * 50;
+
+        float maxPossible = totalNotes * 320f;
+
+        if (totalNotes == 0) return 0;
+
+        return (totalWeight / maxPossible) * 100f;
+    }
+
+
+    //#################################################################   CALCULATE THE RANK DEPENDING ON ACCURACY   #################################################################
+    public String calculateRank(float acc) {
+        if (acc == 100f) return "SS";
+        if (acc > 95f) return "S";
+        if (acc > 90f) return "A";
+        if (acc > 80f) return "B";
+        if (acc > 70f) return "C";
+        return "D";
     }
 
 
@@ -538,7 +605,7 @@ private void retryLevel() {
 
     @Override
     public void show() {
-        Gdx.input.setInputProcessor(null); // IMPORTANT !
+        Gdx.input.setInputProcessor(null); // show and hide are important these prevent the input for screens to another so no loop issue
     }
 
     @Override

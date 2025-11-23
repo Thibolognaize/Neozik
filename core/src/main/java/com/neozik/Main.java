@@ -19,8 +19,8 @@ public class Main extends Game {
         Graphics.DisplayMode mode = Gdx.graphics.getDisplayMode();
 
         // Passe en plein écran natif
-//        Gdx.graphics.setFullscreenMode(mode); //fullscreen
-        Gdx.graphics.setWindowedMode(1280, 720);
+        Gdx.graphics.setFullscreenMode(mode); //fullscreen
+//        Gdx.graphics.setWindowedMode(1280, 720);
         setScreen(new IntroScreen(this));
     }
 }
