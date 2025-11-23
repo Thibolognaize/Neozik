@@ -1,4 +1,4 @@
-package com.neozik;
+package com.neozik.ui;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -23,5 +23,10 @@ public class Button {
 
     public void draw(SpriteBatch batch) {
         batch.draw(currentTexture, x, y);
+    }
+
+    public void dispose() {
+        textureUp.dispose();
+        textureDown.dispose();
     }
 }
