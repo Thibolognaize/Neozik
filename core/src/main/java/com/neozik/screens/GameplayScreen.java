@@ -14,11 +14,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.neozik.Main;
 import com.neozik.config.GameConfig;
 
-import com.neozik.gameplay.Judgement;
-import com.neozik.gameplay.Note;
-import com.neozik.gameplay.NoteManager;
-import com.neozik.gameplay.NoteRenderer;
-import com.neozik.gameplay.NoteHitResult;
+import com.neozik.gameplay.*;
 
 import com.neozik.input.InputManager;
 import com.neozik.input.KeyPressObserver;
@@ -324,12 +320,33 @@ private int score = 0;
     // ##############################################################   AUTO MISS   ##############################################################
     private void handleAutoMisses(float delta) {
         Iterator<Note> it = noteManager.getNotes().iterator();
+
         while (it.hasNext()) {
             Note n = it.next();
+
+            // --- HOLD NOTE ---
+            if (n instanceof HoldNote) {
+                HoldNote hn = (HoldNote) n;
+
+                // Si la hold est complètement passée sous la hitline
+                if (currentTime > hn.getEndTime() + 150f) {
+
+                    // S'il n'a jamais été tenu -> MISS
+                    if (!hn.isHeld()) {
+                        lastJudgement = Judgement.MISS;
+                        triggerJudgementSprite(Judgement.MISS);
+                        countMiss++;
+                    }
+
+                    it.remove();
+                }
+
+                continue;
+            }
+
+            // --- TAP NOTE ---
             if (currentTime > n.getTime() + 150f) {
-                // Note ratée
                 lastJudgement = Judgement.MISS;
-                combo = 0;
                 triggerJudgementSprite(Judgement.MISS);
                 countMiss++;
                 it.remove();
@@ -605,7 +622,7 @@ private void retryLevel() {
 
     @Override
     public void show() {
-        Gdx.input.setInputProcessor(null); // show and hide are important these prevent the input for screens to another so no loop issue
+        Gdx.input.setInputProcessor(null); // show and hide are important these prevent the input form screens to another so no loop issue
     }
 
     @Override

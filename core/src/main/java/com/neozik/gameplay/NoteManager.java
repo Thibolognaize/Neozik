@@ -87,7 +87,13 @@ public class NoteManager {
             else if (diff <= 180) j = Judgement.MISS;
             else continue; // when the note is too far then no hit
 
-            notes.remove(i);
+            if (note instanceof HoldNote) {
+                HoldNote hn = (HoldNote) note;
+                hn.startHold();          // commence la hold
+                return new NoteHitResult(j, note); // on NE retire PAS la note !
+            }
+
+            notes.remove(i); // tap: on retire
             return new NoteHitResult(j, note);
         }
 
