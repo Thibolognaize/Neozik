@@ -26,7 +26,7 @@ public class MapCard extends Table {
         // Background noir semi-transparent 1x1
         if (backgroundTex == null) {
             Pixmap p = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-            p.setColor(0, 0, 0, 0.15f);
+            p.setColor(0, 0, 0, 0.45f);
             p.fill();
             backgroundTex = new Texture(p);
 

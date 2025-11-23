@@ -9,9 +9,12 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.neozik.Main;
 import com.neozik.music.Song;
 import com.neozik.music.SongLoader;
@@ -26,6 +29,7 @@ public class SongMenuScreen extends ScreenAdapter {
     private int selectedIndex = 0;
     private SpriteBatch bgBatch;
     private Texture currentBackground;
+    private ScreenViewport bgViewport;
 
     private InputMultiplexer multiplexer;
 
@@ -40,6 +44,11 @@ public class SongMenuScreen extends ScreenAdapter {
         "Hommarju - Sahara",
         "YUNG KAGE - OLIVIA",
         "Kenshi Yonezu - KICK BACK",
+        "M2U - Marigold",
+        "Dreamcatcher - Eclipse",
+        "Seiryu - AO-INFINITY",
+        "Hatsune Miku - world is mine",
+        "Daniel Bedingfield - Gotta Get Thru This"
     };
 
     public SongMenuScreen(Main game) {
@@ -52,7 +61,8 @@ public class SongMenuScreen extends ScreenAdapter {
     public void show() {
 
         bgBatch = new SpriteBatch();
-        stage = new Stage(new FitViewport(1280,720));
+        bgViewport = new ScreenViewport();  // viewport pour le background
+        stage = new Stage(new ScreenViewport()); // viewport pour l’UI (normal)
 
         initSongListUI();
         updateSelection();
@@ -90,8 +100,29 @@ public class SongMenuScreen extends ScreenAdapter {
         listTable.top().right().padTop(20);
 
         for (String folder : songs) {
+
             Song song = SongLoader.loadSong(folder);
             MapCard card = new MapCard(song);
+
+            final int index = listTable.getChildren().size;
+
+            // 🔥 Ajout du click listener
+            card.addListener(new ClickListener() {
+
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+
+                    if (selectedIndex == index) {
+                        // deuxième clic sur la même carte → jouer
+                        launchSelected();
+                    } else {
+                        // sélection simple
+                        selectedIndex = index;
+                        updateSelection();
+                        scrollToSelected();
+                    }
+                }
+            });
 
             listTable.add(card)
                 .width(480)
@@ -112,6 +143,7 @@ public class SongMenuScreen extends ScreenAdapter {
 
         stage.addActor(root);
     }
+
 
     private void initInput() {
         Gdx.input.setInputProcessor(new InputMultiplexer(stage, new InputAdapter() {
@@ -156,7 +188,7 @@ public class SongMenuScreen extends ScreenAdapter {
                 card.setScale(1.05f);
                 updateBackground(card.song);
             } else {
-                card.setColor(1f, 1f, 1f, 0.5f);
+                card.setColor(1f, 1f, 1f, 0.55f);
                 card.setScale(1f);
             }
             i++;
@@ -185,16 +217,16 @@ public class SongMenuScreen extends ScreenAdapter {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         if (currentBackground != null) {
+
+            bgViewport.apply();
+            bgBatch.setProjectionMatrix(bgViewport.getCamera().combined);
+
+            float sw = bgViewport.getWorldWidth();
+            float sh = bgViewport.getWorldHeight();
+
             bgBatch.begin();
             bgBatch.setColor(1, 1, 1, 0.90f);
-
-            drawBackgroundCover(
-                bgBatch,
-                currentBackground,
-                stage.getViewport().getWorldWidth(),
-                stage.getViewport().getWorldHeight()
-            );
-
+            drawBackgroundCover(bgBatch, currentBackground, sw, sh);
             bgBatch.setColor(1, 1, 1, 1);
             bgBatch.end();
         }
@@ -230,6 +262,12 @@ public class SongMenuScreen extends ScreenAdapter {
         float drawY = (screenH - drawH) / 2f;
 
         batch.draw(bg, drawX, drawY, drawW, drawH);
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        bgViewport.update(width, height, true);
+        stage.getViewport().update(width, height, true);
     }
 }
 
