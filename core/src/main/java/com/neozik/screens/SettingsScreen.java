@@ -45,11 +45,10 @@ public class SettingsScreen implements Screen {
      * Creates a new SettingsScreen instance.
      *
      * @param game  the main game instance, used for switching screens
-     * @param music the background music whose volume can be adjusted through this screen
      */
-    public SettingsScreen(Main game, Music music) {
+    public SettingsScreen(Main game) {
         this.game = game;
-        this.music = music;
+        this.music = game.audio.getTheme();
         batch = new SpriteBatch();
         shapeRenderer = new ShapeRenderer();
 
@@ -318,13 +317,13 @@ public class SettingsScreen implements Screen {
         // Handle button clicks
         if (Gdx.input.justTouched() && !draggingSlider) {
             if (backButton.contains(mouse.x, mouse.y)) {
-                game.setScreen(new MenuScreen(game, music));
+                game.setScreen(new MenuScreen(game));
             }
         }
 
         // ESC to go back
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.setScreen(new MenuScreen(game, music));
+            game.setScreen(new MenuScreen(game));
         }
     }
 

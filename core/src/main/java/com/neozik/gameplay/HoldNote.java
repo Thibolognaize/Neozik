@@ -14,7 +14,13 @@ public class HoldNote extends Note {
     private Texture holdHeadTexture; // The texture used to render the head of the hold note
     private Texture tapTexture;
     private static final float MIN_Y = -50f; // Limite de visibilité en bas
+    private boolean finished;
 
+
+    // Fading
+    private boolean fadingOut = false;
+    private float fadeAlpha = 1f;
+    private float fadeSpeed = 0.02f; // vitesse de disparition
     /**
      * Constructor for HoldNote.
      *
@@ -26,6 +32,7 @@ public class HoldNote extends Note {
         super(time, column);
         this.endTime = endTime;
         this.isHeld = false;
+        this.finished = false;
         this.holdBodyTexture = new Texture("keyL.png");
         this.holdHeadTexture = new Texture("keyT.png");
         this.tapTexture = new Texture("note1.png");
@@ -124,4 +131,16 @@ public class HoldNote extends Note {
     public void stopHold() {
         this.isHeld = false;
     }
+
+    public boolean isHeld() { return isHeld; }
+
+    public void setFinished() {
+        finished = true;
+    }
+
+    public boolean isFinished() {
+        return finished;
+    }
 }
+
+

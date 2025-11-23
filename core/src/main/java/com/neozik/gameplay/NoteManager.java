@@ -109,10 +109,16 @@ public class NoteManager {
             else if (diff <= 80)  j = Judgement.GREAT;
             else if (diff <= 120) j = Judgement.GOOD;
             else if (diff <= 140) j = Judgement.BAD;
-            else if (diff <= 160) j = Judgement.MISS;
+            else if (diff <= 180) j = Judgement.MISS;
             else continue; // when the note is too far then no hit
 
-            notes.remove(i);
+            if (note instanceof HoldNote) {
+                HoldNote hn = (HoldNote) note;
+                hn.startHold();          // commence la hold
+                return new NoteHitResult(j, note); // on NE retire PAS la note !
+            }
+
+            notes.remove(i); // tap: on retire
             return new NoteHitResult(j, note);
         }
 

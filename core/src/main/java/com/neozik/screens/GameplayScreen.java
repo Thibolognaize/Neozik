@@ -14,21 +14,20 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.neozik.Main;
 import com.neozik.config.GameConfig;
 
-import com.neozik.gameplay.Judgement;
-import com.neozik.gameplay.Note;
-import com.neozik.gameplay.NoteManager;
-import com.neozik.gameplay.NoteRenderer;
-import com.neozik.gameplay.NoteHitResult;
+import com.neozik.gameplay.*;
 
 import com.neozik.input.InputManager;
 import com.neozik.input.KeyPressObserver;
 import com.neozik.input.KeyStateObserver;
 
 import com.neozik.music.Song;
+import com.neozik.music.SongLoader;
 import com.neozik.ui.Button;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.neozik.screens.SongMenuScreen;
+import com.neozik.performance.ResultData;
+
 
 import java.util.Iterator;
 
@@ -39,7 +38,7 @@ import java.util.Iterator;
  */
 public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, KeyPressObserver {
 
-//  VARIABLE : GENERAL
+    //  VARIABLE : GENERAL
     private final Main game;
     private final Song song;
     private SpriteBatch batch;
@@ -57,20 +56,20 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
     private Music music;
     private BitmapFont font;
 
-//  VARIABLE : TIMING SYSTEM
+    //  VARIABLE : TIMING SYSTEM
     private float currentTime = 0f;
     private final float START_DELAY = 2000f;
     private float manualTimer = 0f;
     private boolean musicStarted = false;
 
-//  VARIABLE : START TRANSITION
+    //  VARIABLE : START TRANSITION
     private final float VIEWPORT_DELAY = 1000f;
     private float viewportTimer = 0f;
     private float gameplayAlpha = 0f;
     private boolean gameplayVisible = false;
     private float gameplayBgAlpha = 0.3f; // reglage de l'opacité du gameplayBackground 0 à 1
 
-//  VARIABLE : NOTE ERASER
+    //  VARIABLE : NOTE ERASER
     private ShapeRenderer Rectangle;
     private static final float ZONE_WIDTH = 400f; // Largeur totale du viewport
     private static final float ZONE_HEIGHT = 50f; // Hauteur de chaque zone
@@ -78,26 +77,37 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
     private static final float BOTTOM_ZONE_Y = -50f; // Juste en dessous des inputs
     private boolean zones = false; //pour afficher les zones
 
-//  VARIABLE : SCORE SYSTEM
-    private int score = 0;
+    //  VARIABLE : SCORE SYSTEM
+private int score = 0;
     private int combo = 0;
     private int maxCombo = 0;
+
     private Judgement lastJudgement = null;
+
     private Texture texMarvelous, texPerfect, texGreat, texGood, texBad, texMiss;
+    private Texture currentJudgementTexture = null;
     private float judgementAlpha = 0f;
     private float judgementScale = 1f;
-    private Texture currentJudgementTexture = null;
     private float judgementTimer = 0f;
-    private final float JUDGEMENT_FADE_TIME = 300f; // en ms
+    private static final float JUDGEMENT_FADE_TIME = 300f; // ms
 
-//  VARIABLE : END TRANSITION
+    // VARIABLE : STATS TO COUNT HOW MANY MARVELOUS ECT... THE PLAYER DID
+    private int countMarvelous = 0;
+    private int countPerfect = 0;
+    private int countGreat = 0;
+    private int countGood = 0;
+    private int countBad = 0;
+    private int countMiss = 0;
+    private int totalNotes = 0;
+
+    //  VARIABLE : END TRANSITION
     private boolean transitionStarted = false;
     private boolean backgroundFadeStarted = false;
     private float transitionTimer = 0f;
     private float gameplayFadeOut = 1f;      // 1→visible, 0→invisible
     private float backgroundFadeOut = 1f;    // idem
 
-//  PAUSE SYSTEM
+    //  PAUSE SYSTEM
     private boolean paused = false;
     private float pauseAlpha = 0f;
 
@@ -118,7 +128,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         create();
     }
 
-//#################################################################   CREATE   #################################################################
+    //#################################################################   CREATE   #################################################################
     private void create() {
 
         batch = new SpriteBatch();
@@ -160,10 +170,11 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
 
         shapeRenderer = new ShapeRenderer();
         Rectangle = new ShapeRenderer();
+        totalNotes = song.notes.size();
     }
 
 
-//#################################################################   RENDER   #################################################################
+    //#################################################################   RENDER   #################################################################
     @Override
     public void render(float delta) {
 
@@ -237,76 +248,48 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         // ---------------   DRAW GAMEPLAY   ---------------
         viewport.apply();
         batch.setProjectionMatrix(viewport.getCamera().combined);
-
         batch.begin();
 
-
         batch.setColor(1, 1, 1, gameplayAlpha * gameplayFadeOut * GameConfig.GAMEPLAY_OPPACITY);
-
         batch.draw(gameplayBackground, 0, 0);
         batch.setColor(1,1,1,gameplayAlpha * gameplayFadeOut );
+
+
+        // button sprites
         buttonD.draw(batch);
         buttonF.draw(batch);
         buttonJ.draw(batch);
         buttonK.draw(batch);
 
+
+        // columns border sprites
         batch.draw(columnLine, 0, 0);
         batch.draw(columnLine, 398, 0);
-
 //        font.draw(batch, "---------------------------------- HIT LINE ---------------------------------", 0, GameConfig.HIT_LINE_Y);
         font.getData().setScale(2);
 
-//        font.draw(batch, "Score : " + score, 200, 380);
+
+        // combo
         font.draw(batch, "" + combo, 196, 430);
 
-//        if (lastJudgement != null)
-//            font.draw(batch, lastJudgement.toString(), 150, 450);
 
+        // labels D F J K
         batch.draw(D,  0, 94,100, 100);
         batch.draw(F,  100, 94, 100, 100);
         batch.draw(J,  200, 94, 100, 100);
         batch.draw(K,  300, 94, 100, 100);
 
+
+        // Notes
         noteRenderer.render(batch, noteManager.getNotes(), currentTime);
 
-        // MISS CHECK
-        Iterator<Note> it = noteManager.getNotes().iterator();
-        while (it.hasNext()) {
-            Note n = it.next();
-            if (currentTime > n.getTime() + 150) {
-                lastJudgement = Judgement.MISS;
-                combo = 0;
-                it.remove();
-            }
-        }
-        // ---------------   DISPLAY JUDGEMENT SPRITE   ---------------
-        if (currentJudgementTexture != null) {
 
-            judgementTimer += delta * 1000;
-
-            float t = judgementTimer;
-
-            // Fade-out progressif
-            judgementAlpha = 1f - (t / JUDGEMENT_FADE_TIME);
-            if (judgementAlpha < 0f) judgementAlpha = 0f;
-
-            // Scale qui shrink (osu!mania style)
-            judgementScale = 1f + 0.4f * (1f - (t / JUDGEMENT_FADE_TIME));
-
-            batch.setColor(1, 1, 1, judgementAlpha);
-
-            float sizeW = 250 * judgementScale;  // sprite width
-            float sizeH = 70 * judgementScale;  // sprite height
-            float x = (400 - sizeW) / 2f;        // center the sprite right in the middle of the gameplay (400px)
-            float y = 430;                      // y position
-
-            batch.draw(currentJudgementTexture, x, y, sizeW, sizeH);
-
-            batch.setColor(Color.WHITE);
-        }
+        // MISS Auto
+        handleAutoMisses(delta);
 
 
-
+        // JUDGEMENT SPRITE (fade + scale)
+        renderJudgementSprite(delta);
         batch.end();
 
 
@@ -334,44 +317,146 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
 
 
         // ---------------   WHEN THE LAST NOTE PASSES THE INITIATE THE END TRANSITION   ---------------
-        if (!transitionStarted &&
-            currentTime > noteManager.getLastNoteTime() + 500)
-        {
+        if (!transitionStarted && currentTime > noteManager.getLastNoteTime() + 500f) {
             transitionStarted = true;
             transitionTimer = 0f;
         }
 
-        // ---------------   DRAW END TRANSITION   ---------------
         if (transitionStarted) {
+            updateEndTransition(delta);
+        }
+    }
 
-            transitionTimer += delta * 500;
+    // ##############################################################   AUTO MISS   ##############################################################
+    private void handleAutoMisses(float delta) {
+        Iterator<Note> it = noteManager.getNotes().iterator();
 
-            // 1) Gameplay Fade-out
-            if (!backgroundFadeStarted && transitionTimer <= 1000f) {
-                gameplayFadeOut = 1f - (transitionTimer / 200f);
-                if (gameplayFadeOut < 0f) gameplayFadeOut = 0f;
-            }
+        while (it.hasNext()) {
+            Note n = it.next();
 
-            // 2) when the gameplay viewport is completely transparent this initializes background fade-out
-            if (!backgroundFadeStarted && transitionTimer > 1000f) {
-                backgroundFadeStarted = true;
-                transitionTimer = 0f;
-            }
+            // --- HOLD NOTE ---
+            if (n instanceof HoldNote) {
+                HoldNote hn = (HoldNote) n;
 
-            // 3) background fade-out background
-            if (backgroundFadeStarted) {
-                backgroundFadeOut = 1f - (transitionTimer / 400f);
+                // Si la hold est complètement passée sous la hitline
+                if (currentTime > hn.getEndTime() + 150f) {
 
-                if (backgroundFadeOut <= 0f) {
-                    game.setScreen(new ResultScreen(game, song));
-                    return;
+                    // S'il n'a jamais été tenu -> MISS
+                    if (!hn.isHeld()) {
+                        lastJudgement = Judgement.MISS;
+                        triggerJudgementSprite(Judgement.MISS);
+                        countMiss++;
+                    }
+
+                    it.remove();
                 }
+
+                continue;
             }
+
+            // --- TAP NOTE ---
+            if (currentTime > n.getTime() + 150f) {
+                lastJudgement = Judgement.MISS;
+                triggerJudgementSprite(Judgement.MISS);
+                countMiss++;
+                it.remove();
+            }
+        }
+    }
+    // ##############################################################   JUDGEMENT SYSTEM   ##############################################################
+    private void renderJudgementSprite(float delta) {
+        if (currentJudgementTexture == null) return;
+
+        judgementTimer += delta * 1000f;
+        float t = judgementTimer;
+
+        float progress = t / JUDGEMENT_FADE_TIME;
+        if (progress > 1f) {
+            // Fin de l'animation
+            currentJudgementTexture = null;
+            return;
+        }
+
+        judgementAlpha = 1f - progress;
+        judgementScale = 1f + 0.4f * (1f - progress);
+
+        batch.setColor(1, 1, 1, judgementAlpha);
+
+        float baseW = 250f; // sprite width
+        float baseH = 70f; // sprite height
+        float sizeW = baseW * judgementScale; // center the sprite right in the middle of the gameplay (400px)
+        float sizeH = baseH * judgementScale; // y position
+
+        float x = (400f - sizeW) / 2f;
+        float y = 430f;
+
+        batch.draw(currentJudgementTexture, x, y, sizeW, sizeH);
+        batch.setColor(Color.WHITE);
+    }
+
+    private void triggerJudgementSprite(Judgement j) {
+        switch (j) {
+            case MARVELOUS: currentJudgementTexture = texMarvelous; break;
+            case PERFECT:   currentJudgementTexture = texPerfect; break;
+            case GREAT:     currentJudgementTexture = texGreat; break;
+            case GOOD:      currentJudgementTexture = texGood; break;
+            case BAD:       currentJudgementTexture = texBad; break;
+            case MISS:      currentJudgementTexture = texMiss; break;
+        }
+        judgementTimer = 0f;
+        judgementAlpha = 1f;
+        judgementScale = 1.4f;
+
+        if (j == Judgement.MISS) {
+            combo = 0;
         }
     }
 
 
-//#################################################################   METHODE THAT SIZES THE BACKGROUND PROPERLY   #################################################################
+
+    // ##############################################################   END TRANSITION   ##############################################################
+    private void updateEndTransition(float delta) {
+        transitionTimer += delta * 500f;
+
+        // 1) Fade-out gameplay
+        if (!backgroundFadeStarted && transitionTimer <= 1000f) {
+            gameplayFadeOut = 1f - (transitionTimer / 200f);
+            if (gameplayFadeOut < 0f) gameplayFadeOut = 0f;
+        }
+
+        // 2) when the gameplay viewport is completely transparent this initializes background fade-out
+        if (!backgroundFadeStarted && transitionTimer > 1000f) {
+            backgroundFadeStarted = true;
+            transitionTimer = 0f;
+        }
+
+        // 3) Background fade-out
+        if (backgroundFadeStarted) {
+            backgroundFadeOut = 1f - (transitionTimer / 1000f);
+            if (backgroundFadeOut <= 0f) {
+                ResultData data = new ResultData( // make a data variable to store all the data to send to resultScreen
+                    score,
+                    combo,
+                    maxCombo,
+                    getAccuracy(),
+                    countMarvelous,
+                    countPerfect,
+                    countGreat,
+                    countGood,
+                    countBad,
+                    countMiss,
+                    calculateRank(getAccuracy()),
+                    song
+                );
+
+                game.setScreen(new ResultScreen(game, data));
+            }
+
+        }
+
+    }
+
+    //#################################################################   METHODE THAT SIZES THE BACKGROUND PROPERLY   #################################################################
     private void drawBackgroundCover(SpriteBatch batch, Texture bg, float screenW, float screenH) {
         float imgW = bg.getWidth();
         float imgH = bg.getHeight();
@@ -390,7 +475,7 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
     }
 
 
-//#################################################################   KEYS METHOD  #################################################################
+    //#################################################################   KEYS METHOD  #################################################################
     @Override
     public void onKeyStateChanged(String pressedKeys) {
         buttonD.setPressed(pressedKeys.contains("D"));
@@ -400,7 +485,70 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
     }
 
 
-//#################################################################   RESIZE METHOD  #################################################################
+    // ############################################################## KEY PRESSED (SCORING) ##############################################################
+    @Override
+    public void onKeyPressed(int column) {
+        if (paused) return;
+
+        NoteHitResult result = noteManager.hitNoteAdvanced(column, currentTime);
+        if (result == null) {
+            return;
+        }
+
+        lastJudgement = result.judgement;
+        triggerJudgementSprite(result.judgement);
+
+        // stats counter
+        switch(result.judgement) {
+            case MARVELOUS: countMarvelous++; break;
+            case PERFECT:   countPerfect++; break;
+            case GREAT:     countGreat++; break;
+            case GOOD:      countGood++; break;
+            case BAD:       countBad++; break;
+            case MISS:      countMiss++; break;
+        }
+
+        // Combo / score
+        if (result.judgement == Judgement.MISS || result.judgement == Judgement.BAD) {
+            combo = 0;
+        } else {
+            combo++;
+            if (combo > maxCombo) maxCombo = combo;
+        }
+
+        score += result.judgement.score * (1 + combo / 50f);
+    }
+
+
+    //#################################################################   ACCURACY CALCULATION  #################################################################
+    public float getAccuracy() {
+        float totalWeight =
+            countMarvelous * 320 +
+                countPerfect   * 300 +
+                countGreat     * 200 +
+                countGood      * 100 +
+                countBad       * 50;
+
+        float maxPossible = totalNotes * 320f;
+
+        if (totalNotes == 0) return 0;
+
+        return (totalWeight / maxPossible) * 100f;
+    }
+
+
+    //#################################################################   CALCULATE THE RANK DEPENDING ON ACCURACY   #################################################################
+    public String calculateRank(float acc) {
+        if (acc == 100f) return "SS";
+        if (acc > 95f) return "S";
+        if (acc > 90f) return "A";
+        if (acc > 80f) return "B";
+        if (acc > 70f) return "C";
+        return "D";
+    }
+
+
+    //#################################################################   RESIZE METHOD  #################################################################
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, true);
@@ -454,53 +602,16 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
 
 
 //#################################################################   RETRY METHOD   #################################################################
-    private void retryLevel() {
-        music.stop();
-        game.setScreen(new GameplayScreen(game, song));
-        dispose();
-        music.dispose();
-    }
+private void retryLevel() {
+    music.stop();
+    music.dispose();
+    Song newSong = SongLoader.loadSong(song.folder);
+    game.setScreen(new GameplayScreen(game, newSong));
+    dispose();
+}
 
-    @Override
-    public void onKeyPressed(int column) {
-        if (paused) return;
 
-        NoteHitResult result = noteManager.hitNoteAdvanced(column, currentTime);
-
-        if (result != null) {
-
-            lastJudgement = result.judgement;
-
-            combo++;
-            if (combo > maxCombo) maxCombo = combo;
-
-            score += result.judgement.score * (1 + combo / 50f);
-        }
-        if (result != null) {
-            lastJudgement = result.judgement;
-            triggerJudgementSprite(result.judgement);
-
-            combo++;
-            if (combo > maxCombo) maxCombo = combo;
-
-            score += result.judgement.score * (1 + combo / 50f);
-        }
-    }
-
-    private void triggerJudgementSprite(Judgement j) {
-        switch (j) {
-            case MARVELOUS: currentJudgementTexture = texMarvelous; break;
-            case PERFECT:   currentJudgementTexture = texPerfect; break;
-            case GREAT:     currentJudgementTexture = texGreat; break;
-            case GOOD:      currentJudgementTexture = texGood; break;
-            case BAD:      currentJudgementTexture = texBad; break;
-            case MISS:      currentJudgementTexture = texMiss; break;
-        }
-        judgementTimer = 0f;
-        judgementAlpha = 1f;
-        judgementScale = 1.4f;  // commence plus grand, puis shrink (osu! style)
-    }
-
+    // ############################################################## DISPOSE ##############################################################
     @Override
     public void dispose() {
         batch.dispose();
@@ -510,12 +621,22 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         buttonF.dispose();
         buttonJ.dispose();
         buttonK.dispose();
-
+        columnLine.dispose();
+        texMarvelous.dispose();
+        texPerfect.dispose();
+        texGreat.dispose();
+        texGood.dispose();
+        texBad.dispose();
+        texMiss.dispose();
     }
+
+    @Override
+    public void show() {
+        Gdx.input.setInputProcessor(null); // show and hide are important these prevent the input form screens to another so no loop issue
+    }
+
     @Override
     public void hide() {
-        if (music != null && music.isPlaying()) {
-            music.stop();
-        }
+        Gdx.input.setInputProcessor(null);
     }
 }

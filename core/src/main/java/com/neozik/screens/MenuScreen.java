@@ -21,15 +21,16 @@ public class MenuScreen implements Screen {
     private final ShapeRenderer shapeRenderer;
     private final FitViewport viewport;
     private final GlyphLayout layout;
-    private final Music music;
+
 
     private Rectangle startButton, optionsButton, quitButton;
     private Rectangle hoveredButton;
     private float hoverAlpha = 0f;
 
-    public MenuScreen(Main game, Music music ) {
+    public MenuScreen(Main game) {
         this.game = game;
-        this.music = music;
+
+
         batch = new SpriteBatch();
         shapeRenderer = new ShapeRenderer();
 
@@ -43,11 +44,19 @@ public class MenuScreen implements Screen {
 
         viewport = new FitViewport(1280,720);
         layout = new GlyphLayout();
+
     }
 
     @Override
     public void show() {
-        initializeButtons();
+        Gdx.input.setInputProcessor(new InputAdapter() {
+            @Override
+            public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+                handleInput();
+                return true;
+            }
+        });
+        game.audio.playTheme();
     }
 
     private void initializeButtons() {
@@ -140,27 +149,23 @@ public class MenuScreen implements Screen {
 
         if (Gdx.input.justTouched()) {
             if (startButton.contains(mouse.x, mouse.y)) {
-                music.stop();
-                music.dispose();
+
                 game.setScreen(new SongMenuScreen(game));
                 return; // ← Important pour ne pas exécuter le reste
             }
             if (optionsButton.contains(mouse.x, mouse.y)) {
-                game.setScreen(new SettingsScreen(game, music));
+                game.setScreen(new SettingsScreen(game));
                 return;
             }
             if (quitButton.contains(mouse.x, mouse.y)) {
-                music.stop();
-                music.dispose();
+
                 Gdx.app.exit();
             }
         }
     }
 
     @Override public void hide() {
-        if (music != null && music.isPlaying()) {
-            music.stop();
-        }
+        Gdx.input.setInputProcessor(null);
     }
     @Override public void pause() {}
     @Override public void resume() {}
