@@ -139,13 +139,29 @@ public class MenuScreen implements Screen {
         if (quitButton.contains(mouse.x, mouse.y)) hoveredButton = quitButton;
 
         if (Gdx.input.justTouched()) {
-            if (startButton.contains(mouse.x, mouse.y)) game.setScreen(new SongMenuScreen(game));
-            music.dispose();
-            if (quitButton.contains(mouse.x, mouse.y)) Gdx.app.exit();
+            if (startButton.contains(mouse.x, mouse.y)) {
+                music.stop();
+                music.dispose();
+                game.setScreen(new SongMenuScreen(game));
+                return; // ← Important pour ne pas exécuter le reste
+            }
+            if (optionsButton.contains(mouse.x, mouse.y)) {
+                game.setScreen(new SettingsScreen(game, music));
+                return;
+            }
+            if (quitButton.contains(mouse.x, mouse.y)) {
+                music.stop();
+                music.dispose();
+                Gdx.app.exit();
+            }
         }
     }
 
-    @Override public void hide() {}
+    @Override public void hide() {
+        if (music != null && music.isPlaying()) {
+            music.stop();
+        }
+    }
     @Override public void pause() {}
     @Override public void resume() {}
 

@@ -512,4 +512,10 @@ public class GameplayScreen extends ScreenAdapter implements KeyStateObserver, K
         buttonK.dispose();
 
     }
+    @Override
+    public void hide() {
+        if (music != null && music.isPlaying()) {
+            music.stop();
+        }
+    }
 }
