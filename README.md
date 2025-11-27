@@ -1,33 +1,58 @@
-# test
+# Neozik
 
-A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
+**Un jeu de rythme à défilement vertical** développé en Java avec libGDX par Willy Keosouvanh, Cyril Delly et Thibault Feat.
+Ce projet a été réalisé dans le cadre de la Pre-MSc à Epitech.
 
-This project was generated with a template including simple application launchers and an empty `ApplicationListener` implementation.
+---
 
-## Platforms
+## À propos du jeu
+Neozik est un jeu de rythme où des notes défilent verticalement sur l’écran. Le joueur doit appuyer sur 4 touches au bon moment pour marquer des points et suivre la musique.
 
-- `core`: Main module with the application logic shared by all platforms.
-- `lwjgl3`: Primary desktop platform using LWJGL3; was called 'desktop' in older docs.
+---
 
-## Gradle
+## Technologies
+- **Langage** : Java
+- **Framework** : [libGDX](https://libgdx.com/)
+- **Gestion de projet** : Gradle
 
-This project uses [Gradle](https://gradle.org/) to manage dependencies.
-The Gradle wrapper was included, so you can run Gradle tasks using `gradlew.bat` or `./gradlew` commands.
-Useful Gradle tasks and flags:
+---
 
-- `--continue`: when using this flag, errors will not stop the tasks from running.
-- `--daemon`: thanks to this flag, Gradle daemon will be used to run chosen tasks.
-- `--offline`: when using this flag, cached dependency archives will be used.
-- `--refresh-dependencies`: this flag forces validation of all dependencies. Useful for snapshot versions.
-- `build`: builds sources and archives of every project.
-- `cleanEclipse`: removes Eclipse project data.
-- `cleanIdea`: removes IntelliJ project data.
-- `clean`: removes `build` folders, which store compiled classes and built archives.
-- `eclipse`: generates Eclipse project data.
-- `idea`: generates IntelliJ project data.
-- `lwjgl3:jar`: builds application's runnable jar, which can be found at `lwjgl3/build/libs`.
-- `lwjgl3:run`: starts the application.
-- `test`: runs unit tests (if any).
+## Structure du projet
+| Module       | Description                                                                 |
+|--------------|-----------------------------------------------------------------------------|
+| `core`       | Contient la logique principale du jeu, partagée entre toutes les plateformes. |
+| `lwjgl3`     | Plateforme desktop principale (anciennement appelée "desktop").             |
 
-Note that most tasks that are not specific to a single project can be run with `name:` prefix, where the `name` should be replaced with the ID of a specific project.
-For example, `core:clean` removes `build` folder only from the `core` project.
+---
+
+## Installation & Lancement
+
+### Prérequis
+- Java JDK 11 ou supérieur
+- Gradle (inclus via le wrapper)
+
+### Étapes
+1. Cloner le dépôt :
+   ```bash
+   git clone https://github.com/Thibolognaize/Neozik.git
+   ```
+2. Se déplacer dans le dossier du projet :
+   ```bash
+   cd Neozik
+   ```
+3. Construire le projet :
+   ```bash
+   ./gradlew build
+   ```
+   
+4. Configuration :
+- Se rendre dans le package config.
+- Dans la classe GameConfig.
+- Ajuster la variable globale SCROLL_SPEED entre 0.5(lent) et 2(très rapide).
+
+5. Lancer le jeu :
+   ```bash
+   ./gradlew lwjgl3:run
+   ```
+
+---
