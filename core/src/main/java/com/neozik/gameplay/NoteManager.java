@@ -104,12 +104,12 @@ public class NoteManager {
 
             Judgement j;
 
-            if (diff <= 20)       j = Judgement.MARVELOUS;
-            else if (diff <= 40)  j = Judgement.PERFECT;
-            else if (diff <= 80)  j = Judgement.GREAT;
-            else if (diff <= 120) j = Judgement.GOOD;
-            else if (diff <= 140) j = Judgement.BAD;
-            else if (diff <= 180) j = Judgement.MISS;
+            if (diff <= 40)       j = Judgement.MARVELOUS;
+            else if (diff <= 70)  j = Judgement.PERFECT;
+            else if (diff <= 100)  j = Judgement.GREAT;
+            else if (diff <= 140) j = Judgement.GOOD;
+            else if (diff <= 180) j = Judgement.BAD;
+            else if (diff <= 200) j = Judgement.MISS;
             else continue; // when the note is too far then no hit
 
             if (note instanceof HoldNote) {
