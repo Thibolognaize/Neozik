@@ -61,7 +61,7 @@ public class SettingsScreen implements Screen {
         labelFont = new BitmapFont();
         labelFont.getData().setScale(1.5f);
 
-        background = new Texture("Background.png");
+        background = new Texture("background.png");
 
         viewport = new FitViewport(1280, 720);
         layout = new GlyphLayout();

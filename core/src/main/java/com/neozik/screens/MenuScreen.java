@@ -40,7 +40,7 @@ public class MenuScreen implements Screen {
         buttonFont = new BitmapFont();
         buttonFont.getData().setScale(2f);
 
-        background = new Texture("Background.png");
+        background = new Texture("background.png");
 
         viewport = new FitViewport(1280,720);
         layout = new GlyphLayout();
